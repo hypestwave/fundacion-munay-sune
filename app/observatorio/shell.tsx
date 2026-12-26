@@ -9,6 +9,7 @@ import GavelRounded from "@mui/icons-material/GavelRounded";
 import AccountBalanceRounded from "@mui/icons-material/AccountBalanceRounded";
 import LibraryBooksRounded from "@mui/icons-material/LibraryBooksRounded";
 import UploadFileRounded from "@mui/icons-material/UploadFileRounded";
+import StorageRounded from "@mui/icons-material/StorageRounded";
 import LoginRounded from "@mui/icons-material/LoginRounded";
 import MenuRounded from "@mui/icons-material/MenuRounded";
 import { HelpCurtain } from "./help-curtain";
@@ -20,6 +21,7 @@ const nav = [
   { href: "/observatorio/agenda", label: "Agenda legislativa", icon: <AccountBalanceRounded /> },
   { href: "/observatorio/normas", label: "Normas y jurisprudencia", icon: <GavelRounded /> },
   { href: "/observatorio/publicaciones", label: "Boletines y biblioteca", icon: <LibraryBooksRounded /> },
+  { href: "/observatorio/fuentes", label: "Fuentes e integraciones", icon: <StorageRounded />, adminOnly: true },
   { href: "/observatorio/cargas", label: "Carga y validación ETL", icon: <UploadFileRounded />, adminOnly: true },
 ];
 

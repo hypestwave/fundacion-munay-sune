@@ -1,4 +1,4 @@
-import { mysqlTable, serial, int, varchar, text, boolean, decimal, date, timestamp, mysqlEnum, uniqueIndex, index } from "drizzle-orm/mysql-core";
+import { mysqlTable, serial, int, varchar, text, longtext, boolean, decimal, date, timestamp, mysqlEnum, uniqueIndex, index } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: serial("id").primaryKey(), email: varchar("email", { length: 190 }).notNull(),
@@ -50,3 +50,25 @@ export const auditLogs = mysqlTable("audit_logs", {
 export const poaStageEvents = mysqlTable("poa_stage_events", {
  id: serial("id").primaryKey(), eventKey: varchar("event_key", {length:64}).notNull(), poaId:int("poa_id",{unsigned:true}).notNull(), communityId:int("community_id",{unsigned:true}).notNull(), stage:varchar("stage",{length:180}), managementStatus:varchar("management_status",{length:180}), plannedOn:date("planned_on",{mode:"string"}), actualOn:date("actual_on",{mode:"string"}), adminActDate:date("admin_act_date",{mode:"string"}), adminActNumber:varchar("admin_act_number",{length:180}), managementId:varchar("management_id",{length:100}), isCompleted:boolean("is_completed"), isLastStage:boolean("is_last_stage"), docketNumber:varchar("docket_number",{length:180}), agreements:varchar("agreements",{length:80}), sourceLabel:varchar("source_label",{length:160}).notNull(), sourceSheet:varchar("source_sheet",{length:160}), sourceRow:int("source_row",{unsigned:true}), importRunId:int("import_run_id",{unsigned:true}), recordedAt:timestamp("recorded_at").defaultNow().notNull()
 },t=>[uniqueIndex("stage_events_key_uq").on(t.eventKey),index("stage_event_poa_idx").on(t.poaId),index("stage_event_community_idx").on(t.communityId),index("stage_event_actual_idx").on(t.actualOn)]);
+
+export const observatorySources = mysqlTable("observatory_sources", {
+  id: serial("id").primaryKey(), sourceKey: varchar("source_key", { length: 80 }).notNull(), title: varchar("title", { length: 500 }).notNull(),
+  publisher: varchar("publisher", { length: 240 }).notNull(), category: varchar("category", { length: 120 }).notNull(),
+  connector: mysqlEnum("connector", ["SOCRATA", "DOCUMENTAL"]).notNull().default("SOCRATA"), datasetId: varchar("dataset_id", { length: 9 }),
+  sourceUrl: varchar("source_url", { length: 1000 }).notNull(), apiUrl: varchar("api_url", { length: 1000 }), updateFrequency: varchar("update_frequency", { length: 80 }).notNull().default("Mensual · revisar metadatos"),
+  licenseLabel: varchar("license_label", { length: 180 }), active: boolean("active").notNull().default(true), lastSyncAt: timestamp("last_sync_at"),
+  lastSyncStatus: mysqlEnum("last_sync_status", ["PENDING", "SUCCEEDED", "PARTIAL", "FAILED", "MANUAL"]).notNull().default("PENDING"),
+  lastSyncCount: int("last_sync_count", { unsigned: true }).notNull().default(0), lastError: text("last_error"), createdBy: int("created_by", { unsigned: true }),
+  createdAt: timestamp("created_at").defaultNow().notNull(), updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, t => [uniqueIndex("observatory_source_key_uq").on(t.sourceKey), uniqueIndex("observatory_source_dataset_uq").on(t.datasetId), index("observatory_source_category_idx").on(t.category)]);
+export const sourceSyncRuns = mysqlTable("source_sync_runs", {
+  id: serial("id").primaryKey(), sourceId: int("source_id", { unsigned: true }).notNull(), userId: int("user_id", { unsigned: true }),
+  status: mysqlEnum("status", ["RUNNING", "SUCCEEDED", "PARTIAL", "FAILED"]).notNull(), recordsReceived: int("records_received", { unsigned: true }).notNull().default(0),
+  recordsInserted: int("records_inserted", { unsigned: true }).notNull().default(0), recordsUpdated: int("records_updated", { unsigned: true }).notNull().default(0),
+  startedAt: timestamp("started_at").defaultNow().notNull(), finishedAt: timestamp("finished_at"), errorMessage: text("error_message"), details: text("details"),
+}, t => [index("source_sync_history_idx").on(t.sourceId, t.startedAt)]);
+export const sourceRecords = mysqlTable("source_records", {
+  id: serial("id").primaryKey(), sourceId: int("source_id", { unsigned: true }).notNull(), externalKey: varchar("external_key", { length: 190 }).notNull(),
+  payload: longtext("payload").notNull(), payloadHash: varchar("payload_hash", { length: 64 }).notNull(), sourceUpdatedAt: varchar("source_updated_at", { length: 80 }),
+  fetchedAt: timestamp("fetched_at").defaultNow().notNull(), syncRunId: int("sync_run_id", { unsigned: true }).notNull(),
+}, t => [uniqueIndex("source_record_external_uq").on(t.sourceId, t.externalKey), index("source_record_fetched_idx").on(t.sourceId, t.fetchedAt)]);
