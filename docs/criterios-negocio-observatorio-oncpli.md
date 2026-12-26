@@ -20,6 +20,12 @@ Este documento recoge decisiones de negocio identificadas al revisar el audio y 
 
 El color del estado facilita escaneo visual, pero el texto del estado sigue siendo la referencia legible. Los estados deben conservar el valor reportado por la fuente. Si no existe fecha explícita de sesión, el elemento no se coloca en una fecha inventada: queda disponible en Tabla y Archivos.
 
+## Metadatos y gestión por módulo
+
+La segunda narración explica que los archivos de cada grupo necesitan columnas de detalle propias. Para iniciativas legislativas, el audio enumera radicado, autoría/ponente, fecha de radicación, tema, título y estado. Para sentencias, enumera magistratura, demandado, tema y fallo. Por eso los campos específicos no se aplanan en una única plantilla de carga. La migración `0004_agenda_docket_details.sql` incorpora metadatos legislativos y judiciales separados, además de los campos compartidos.
+
+La demostración atribuye a administración e investigación la carga y modificación de información, y menciona publicar/eliminar, con carga masiva. Las acciones de escritura requieren autorización por rol, validación de columnas y bitácora. El portal ya cuenta con roles y una ETL por lotes para POAs; la agenda cuenta con separación de tipos, calendario, tabla, archivos y ficha con campos específicos. Aún falta una interfaz y un proceso de importación masiva para agenda legislativa/judicial y acciones CRUD con permisos: no se debe confundir la importación POA existente con esos flujos todavía pendientes.
+
 ## POAs y control territorial
 
 El flujo de demostración presenta los POAs como un conjunto que puede recorrerse por filtros, cifras y mapa. El detalle debe permitir relacionar plan, organización/comunidad, etapa, estado y evidencia fuente sin perder la granularidad del dato. Los filtros deben afectar coherentemente resultados y métricas. Una ubicación se publica solo cuando el registro de origen ofrece latitud/longitud; no se debe geocodificar automáticamente un topónimo sensible.
@@ -35,4 +41,4 @@ Los cambios administrativos y cargas ETL deben mantener bitácora, persona respo
 
 ## Traducción a la app
 
-La vista `/observatorio/agenda` implementa el selector legislativo/judicial, las tres vistas, búsqueda y ficha de detalle. La migración `0003_agenda_calendar_type.sql` añade el tipo y fecha explícita a la agenda. La fecha queda opcional porque la fuente debe sustentarla. El catálogo de publicaciones enlaza a Akubadaura y conserva sus archivos en el sitio de origen.
+La vista `/observatorio/agenda` implementa el selector legislativo/judicial, las tres vistas, búsqueda y ficha de detalle. Las migraciones `0003_agenda_calendar_type.sql` y `0004_agenda_docket_details.sql` añaden el tipo, fecha explícita y atributos de cada fuente. La fecha queda opcional porque la fuente debe sustentarla. El catálogo de publicaciones enlaza a Akubadaura y conserva sus archivos en el sitio de origen.
