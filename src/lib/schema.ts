@@ -72,3 +72,16 @@ export const sourceRecords = mysqlTable("source_records", {
   payload: longtext("payload").notNull(), payloadHash: varchar("payload_hash", { length: 64 }).notNull(), sourceUpdatedAt: varchar("source_updated_at", { length: 80 }),
   fetchedAt: timestamp("fetched_at").defaultNow().notNull(), syncRunId: int("sync_run_id", { unsigned: true }).notNull(),
 }, t => [uniqueIndex("source_record_external_uq").on(t.sourceId, t.externalKey), index("source_record_fetched_idx").on(t.sourceId, t.fetchedAt)]);
+export const poaInteractionLogs = mysqlTable("poa_interaction_logs", {
+  id: serial("id").primaryKey(), poaId: int("poa_id", { unsigned: true }).notNull(), communityId: int("community_id", { unsigned: true }),
+  interactionKind: mysqlEnum("interaction_kind", ["REUNION", "INTERCAMBIO", "VISITA", "SEGUIMIENTO", "ACUERDO", "OTRO"]).notNull().default("INTERCAMBIO"),
+  occurredOn: date("occurred_on", { mode: "string" }).notNull(), title: varchar("title", { length: 220 }).notNull(), summary: text("summary").notNull(),
+  sourceUrl: varchar("source_url", { length: 1000 }), visibility: mysqlEnum("visibility", ["INTERNAL", "PUBLIC"]).notNull().default("INTERNAL"),
+  createdBy: int("created_by", { unsigned: true }), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [index("poa_log_timeline_idx").on(t.poaId, t.occurredOn)]);
+export const poaGeometries = mysqlTable("poa_geometries", {
+  id: serial("id").primaryKey(), poaId: int("poa_id", { unsigned: true }).notNull(), communityId: int("community_id", { unsigned: true }),
+  label: varchar("label", { length: 240 }).notNull(), geometryType: mysqlEnum("geometry_type", ["Polygon", "MultiPolygon"]).notNull(), geojsonPayload: longtext("geojson_payload").notNull(),
+  sourceUrl: varchar("source_url", { length: 1000 }), precisionNote: varchar("precision_note", { length: 220 }).notNull(), visibility: mysqlEnum("visibility", ["INTERNAL", "PUBLIC"]).notNull().default("INTERNAL"),
+  createdBy: int("created_by", { unsigned: true }), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [index("poa_geometry_timeline_idx").on(t.poaId, t.createdAt)]);
