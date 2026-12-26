@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:seed-oncpli-publications": "node scripts/seed-oncpli-publications.mjs",
     "db:import-references": "python scripts/prepare-reference-workbooks.py && node scripts/import-reference-workbooks.mjs",
     "admin:create": "node scripts/create-admin.mjs"
   },

@@ -33,3 +33,13 @@ Las fuentes aportadas no contienen latitud/longitud; por eso el mapa se entrega 
 Google Analytics 4 se activa solo después del consentimiento de analítica. Configura `NEXT_PUBLIC_GA_MEASUREMENT_ID` para habilitar la opción. Las credenciales de MySQL y la CA van a variables secretas de Vercel; nunca a Git.
 
 Comandos principales: `npm run build`, `npm run db:migrate`, `npm run db:import-references` y `npm run admin:create`.
+
+## Criterios de agenda basados en la demostración ONCPLI
+
+El registro de criterios funcionales, módulos y reglas de calidad está en [`docs/criterios-negocio-observatorio-oncpli.md`](docs/criterios-negocio-observatorio-oncpli.md).
+
+La revisión de las narraciones y pantallas de “Explicación ONCPLI, partes 1 y 2” se tradujo en una agenda con fuentes legislativas y judiciales separadas, vistas Calendario, Tabla y Archivos, búsqueda, estados visibles, ficha del registro y acceso al documento fuente. El calendario admite mes, semana, día y lista; solo posiciona un registro cuando la fuente contiene una fecha de agenda explícita. No infiere fechas a partir de la fecha de actualización.
+
+La demostración también agrupa POAs, agenda, publicaciones, comunicaciones, normas y jurisprudencia como módulos distintos. Los roles determinan acceso al panel y acciones; el seguimiento conserva la procedencia documental para que el análisis no confunda dato observado, estado reportado y conclusión jurídica. El video es un referente funcional, no contenido para republicación.
+
+Los metadatos públicos de boletines y reportes ONCPLI se pueden registrar idempotentemente con `npm run db:seed-oncpli-publications`. Este comando vincula cada registro al archivo original alojado por Akubadaura; no duplica sus archivos en este sitio.
