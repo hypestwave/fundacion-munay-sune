@@ -43,3 +43,9 @@ La revisión de las narraciones y pantallas de “Explicación ONCPLI, partes 1 
 La demostración también agrupa POAs, agenda, publicaciones, comunicaciones, normas y jurisprudencia como módulos distintos. Los roles determinan acceso al panel y acciones; el seguimiento conserva la procedencia documental para que el análisis no confunda dato observado, estado reportado y conclusión jurídica. El video es un referente funcional, no contenido para republicación.
 
 Los metadatos públicos de boletines y reportes ONCPLI se pueden registrar idempotentemente con `npm run db:seed-oncpli-publications`. Este comando vincula cada registro al archivo original alojado por Akubadaura; no duplica sus archivos en este sitio.
+
+## Mapa POA y referencias municipales
+
+La portada del observatorio prioriza el mapa OSM a pantalla completa, con una bienvenida por módulos en tarjetas, filtros geográficos y una tabla inferior DataGrid. El toolbar del DataGrid incluye búsqueda, filtros/orden de columnas, selector de columnas y exportación CSV/impresión. Las coordenadas verificadas del POA tienen un marcador distinto a las referencias de cabeceras municipales.
+
+`npm run db:import-municipality-points` sincroniza puntos municipales de [DIVIPOLA en el Portal Nacional de Datos Abiertos](https://www.datos.gov.co/d/gdxc-w37w), atribuido a DANE y con coordenadas a corte de 30-12-2024 (licencia CC BY-SA 4.0). La carga enlaza nombres de departamento y municipio normalizados; el marcador queda rotulado como referencia municipal, no como ubicación de obra. Los registros sin municipio identificable permanecen sin georreferencia: sin coordenadas del POA ni un municipio confirmado, no se puede inferir qué ciudad queda más cerca.
