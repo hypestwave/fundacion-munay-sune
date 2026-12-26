@@ -7,3 +7,5 @@ coverage/
 *.log
 next-env.d.ts
 *.tsbuildinfo
+
+docs/fuentes-oficiales/*.pdf

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getPool } from "./db";
 import { audit } from "./auth";
+import { syncOfficialDocuments } from "./document-sync";
 
 const batchSize = 5000;
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -8,10 +9,11 @@ export type SourceSyncResult = { httpStatus: number; body: Record<string, unknow
 
 export async function syncExternalSource(id: number, userId: number | null): Promise<SourceSyncResult> {
   const db = getPool();
-  const [sources]: any = await db.execute("SELECT id,title,connector,dataset_id datasetId,last_sync_at lastSyncAt,backfill_offset backfillOffset,backfill_complete backfillComplete FROM observatory_sources WHERE id=? AND active=1 LIMIT 1", [id]);
+  const [sources]: any = await db.execute("SELECT id,source_key sourceKey,title,connector,dataset_id datasetId,source_url sourceUrl,api_url apiUrl,last_sync_at lastSyncAt,backfill_offset backfillOffset,backfill_complete backfillComplete FROM observatory_sources WHERE id=? AND active=1 LIMIT 1", [id]);
   const source = sources[0];
   if (!source) return { httpStatus: 404, body: { error: "Fuente no encontrada o inactiva." } };
-  if (source.connector !== "SOCRATA" || !source.datasetId) return { httpStatus: 409, body: { error: "Esta fuente es documental. Descarga y registra su archivo mediante la carga ETL." } };
+  if (source.connector === "DOCUMENTAL") return syncOfficialDocuments({id:Number(source.id),sourceKey:String(source.sourceKey),title:String(source.title),sourceUrl:String(source.sourceUrl),apiUrl:source.apiUrl?String(source.apiUrl):null},userId);
+  if (source.connector !== "SOCRATA" || !source.datasetId) return { httpStatus: 409, body: { error: "El conector o el conjunto configurado no son válidos." } };
 
   const [runResult]: any = await db.execute("INSERT INTO source_sync_runs(source_id,user_id,status) VALUES(?,?,'RUNNING')", [id, userId]);
   const runId = Number(runResult.insertId);

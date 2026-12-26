@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const user = await currentUser();
     if (!user || !canManage(user.role)) return NextResponse.json({ error: "Se requiere rol editor." }, { status: 403 });
     const q = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 120);
-    const [sources]: any = await getPool().execute(`SELECT s.id,s.source_key sourceKey,s.title,s.publisher,s.category,s.connector,s.dataset_id datasetId,s.source_url sourceUrl,s.api_url apiUrl,s.update_frequency updateFrequency,s.license_label licenseLabel,s.last_sync_at lastSyncAt,s.last_sync_status lastSyncStatus,s.last_sync_count lastSyncCount,s.backfill_offset backfillOffset,s.backfill_complete backfillComplete,s.last_error lastError,(SELECT COUNT(*) FROM source_records r WHERE r.source_id=s.id) localCount FROM observatory_sources s WHERE s.active=1 ORDER BY s.category,s.title`);
+    const [sources]: any = await getPool().execute(`SELECT s.id,s.source_key sourceKey,s.title,s.publisher,s.category,s.connector,s.dataset_id datasetId,s.source_url sourceUrl,s.api_url apiUrl,s.update_frequency updateFrequency,s.license_label licenseLabel,s.last_sync_at lastSyncAt,s.last_sync_status lastSyncStatus,s.last_sync_count lastSyncCount,s.backfill_offset backfillOffset,s.backfill_complete backfillComplete,s.last_error lastError,(SELECT COUNT(*) FROM source_records r WHERE r.source_id=s.id) localCount,(SELECT COUNT(*) FROM source_documents d WHERE d.source_id=s.id) documentCount FROM observatory_sources s WHERE s.active=1 ORDER BY s.category,s.title`);
     if (!q) return NextResponse.json({ sources, catalog: [] });
     const url = new URL(catalogUrl);
     url.searchParams.set("q", q);

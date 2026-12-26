@@ -1,0 +1,6 @@
+import {NextRequest,NextResponse} from "next/server";
+import {getPool} from "@/src/lib/db";
+import {currentUser} from "@/src/lib/auth";
+import {apiError} from "@/src/lib/api";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+export async function GET(_request:NextRequest,{params}:{params:Promise<{documentId:string}>}){try{const user=await currentUser();if(!user||!(["ADMIN","EDITOR"].includes(user.role)))return NextResponse.json({error:"Se requiere rol editor."},{status:403});const id=Number((await params).documentId);if(!Number.isSafeInteger(id)||id<1)return NextResponse.json({error:"Documento inválido."},{status:400});const [rows]:any=await getPool().execute("SELECT title,mime_type mimeType,content FROM source_documents WHERE id=? LIMIT 1",[id]);if(!rows.length)return NextResponse.json({error:"Documento no encontrado."},{status:404});const title=String(rows[0].title||"documento").replace(/[\r\n"\\/]/g,"_").slice(0,160);return new NextResponse(new Uint8Array(rows[0].content),{headers:{"Content-Type":rows[0].mimeType||"application/pdf","Content-Disposition":`attachment; filename="${title}.pdf"`,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}catch(error){return apiError(error)}}
