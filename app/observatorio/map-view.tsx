@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef } from "react";
+import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import AddRounded from "@mui/icons-material/AddRounded";
@@ -57,17 +57,41 @@ function MapControls({ points }: { points: MapPoint[] }) {
   </Box>;
 }
 
-export function MapView({ points, onSelect }: { points: MapPoint[]; onSelect: (point: MapPoint) => void }) {
+function groupAtLocations(points: MapPoint[]) {
+  const groups = new Map<string, MapPoint[]>();
+  for (const point of points) {
+    const key = `${point.precisionLevel}:${point.latitude.toFixed(6)}:${point.longitude.toFixed(6)}`;
+    const group = groups.get(key);
+    if (group) group.push(point);
+    else groups.set(key, [point]);
+  }
+  return [...groups.entries()].map(([id, group]) => {
+    const byPoa = new Map<number, MapPoint>();
+    for (const point of group) {
+      const existing = byPoa.get(point.poaId);
+      if (!existing) byPoa.set(point.poaId, { ...point });
+      else if (point.community && point.community !== existing.community) {
+        existing.community = [existing.community, point.community].filter(Boolean).join(" · ");
+      }
+    }
+    return { id, points: [...byPoa.values()].sort((a, b) => a.code.localeCompare(b.code, "es")) };
+  });
+}
+
+export function MapView({ points, onSelect }: { points: MapPoint[]; onSelect: (points: MapPoint[]) => void }) {
+  const locations = useMemo(() => groupAtLocations(points), [points]);
   return <MapContainer center={initialView} zoom={5} zoomControl={false} scrollWheelZoom className="map-surface" preferCanvas>
     <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Municipio: <a href="https://www.datos.gov.co/d/gdxc-w37w">DIVIPOLA/DANE</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
     <FitInitialPoints points={points} />
     <MapControls points={points} />
-    {points.map((point) => {
+    {locations.map(({ id, points: atLocation }) => {
+      const point = atLocation[0];
       const isMunicipality = point.precisionLevel === "MUNICIPALITY";
+      const poaCount = atLocation.length;
       return <CircleMarker
-        key={point.id}
+        key={id}
         center={[point.latitude, point.longitude]}
-        radius={isMunicipality ? 5 : 6}
+        radius={Math.min(12, (isMunicipality ? 5 : 6) + Math.log2(poaCount) * 1.5)}
         renderer={renderer}
         pathOptions={{
           color: "#fff",
@@ -75,8 +99,15 @@ export function MapView({ points, onSelect }: { points: MapPoint[]; onSelect: (p
           fillColor: isMunicipality ? "#397a68" : "#ba603e",
           fillOpacity: 0.95,
         }}
-        eventHandlers={{ click: () => onSelect(point) }}
-      />;
+        eventHandlers={{ click: () => onSelect(atLocation) }}
+      >
+        <LeafletTooltip direction="top" offset={[0, -6]} opacity={0.96}>
+          <strong>{poaCount} {poaCount === 1 ? "POA" : "POAs"}</strong>
+          <br />{point.municipality || point.label || point.name}
+          <br /><small>{isMunicipality ? "Referencia municipal aproximada" : "Coordenadas registradas del proyecto"}</small>
+          <br /><small>Selecciona para ver el listado</small>
+        </LeafletTooltip>
+      </CircleMarker>;
     })}
   </MapContainer>;
 }
