@@ -1,27 +1,35 @@
-# Fundación Munay Sune — sitio web
+# Fundación Munay Sune
 
-Sitio estático en español. No requiere instalar dependencias ni iniciar un servidor.
+Sitio institucional y Observatorio territorial de derechos humanos, consulta previa y protección ambiental.
 
-## Abrir
+## Vistas
 
-Abre `index.html` en un navegador. Para publicar, sirve la raíz del repositorio como sitio estático.
+- Las páginas institucionales conservan el sitio previo en `public/` y mantienen el enlace **Observatorio** en su navegación.
+- `/observatorio`: tablero de POAs, filtros en vivo, resultados paginados y mapa OpenStreetMap.
+- `/observatorio/poas/[código]`: ficha de proyecto, comunidad, etapas y procedencia de cada registro.
+- `/observatorio/agenda`, `/observatorio/normas` y `/observatorio/publicaciones`: catálogos de seguimiento legislativo, fuentes jurídicas e investigación.
+- `/observatorio/cargas`: carga Excel por lotes, revisión de diferencias y aplicación con permisos de administración.
+- `/observatorio/acceso`: autenticación institucional con roles ADMIN, EDITOR, ANALYST y READER.
 
-## Secciones
+## Desarrollo local
 
-- `index.html`: portada y resumen del trabajo.
-- `fundacion.html`: propósito y principios.
-- `enfoque.html`: marco metodológico y filosofía transmoderna.
-- `lineas.html`: líneas de trabajo.
-- `proyectos.html`: portafolio y formas de participación.
-- `proyectos/observatorio.html`: detalle del Observatorio de Akubadaura.
-- `proyectos/algae-for-human.html`: detalle de Algae for Human.
+Requiere Node.js 20.9 o posterior, Python con `openpyxl`, MySQL 8 y un certificado CA de confianza para TLS.
 
-Los estilos y la navegación están en `assets/`. El sitio enlaza los proyectos a sus páginas públicas y atribuye el Observatorio a la Comunidad de Juristas Akubadaura.
+1. Copia `.env.example` a `.env.development.local` y configura `DATABASE_URL` y `MYSQL_SSL_CA_FILE`.
+2. Ejecuta `npm install`, `npm run db:migrate` y `npm run dev`.
+3. Abre `http://localhost:3000/observatorio`.
+4. Crea el primer administrador con `ADMIN_EMAIL`, `ADMIN_NAME` y `ADMIN_PASSWORD` como variables de entorno temporales y ejecuta `npm run admin:create`.
 
-## Medios y fuentes
+No se habilita recuperación de contraseña por correo en este MVP. Las contraseñas se almacenan con bcrypt; las sesiones son tokens aleatorios hasheados y las sesiones y acciones administrativas se registran en MySQL.
 
-Las fotografías ilustrativas proceden de Pexels. Los originales conservan los nombres de Bill Salazar, Eliezer Nunes, Fernando Maidana, Franssy Acosta, Kevin Garcia, Lexi Lauwers y Vitoria Matos. Las imágenes no identifican comunidades vinculadas a la Fundación.
+## Fuentes POAS y ETL
 
-El video original y la imagen del Observatorio proceden del [portafolio publicado](https://darioalejandrovv.vercel.app/#work). La plataforma pertenece a la [Comunidad de Juristas Akubadaura](https://observatorio.akubadaura.org/). La miniatura de [Algae for Human](https://algae4human.vercel.app/) es una captura de su página pública.
+`npm run db:import-references` procesa los libros presentes en `../Referentes/POAs.xlsx` y `../Referentes/Análisis BD POAS DANCP.xlsx`. No copia los Excel al repositorio. El mapeo conserva los snapshots de 2020, 2021 y febrero de 2022 como historial; modela proyecto, comunidad, vínculo y evento de etapa por separado; normaliza firmas de comunidad de forma determinista; registra hoja, fila y fuente; y no elimina un registro por estar ausente en otra carga. Los POAs retirados se etiquetan como retirados en su fuente.
 
-Los recorridos visuales de 22 segundos son presentaciones ilustrativas del alcance de cada proyecto. El video original del Observatorio está disponible en su ficha. Algae for Human continúa en desarrollo.
+Las fuentes aportadas no contienen latitud/longitud; por eso el mapa se entrega vacío y la ETL no geocodifica nombres. Una ubicación requiere coordenadas, fuente, nivel de precisión y aprobación antes de hacerse pública. No se usa LLM.
+
+## Analítica y publicación
+
+Google Analytics 4 se activa solo después del consentimiento de analítica. Configura `NEXT_PUBLIC_GA_MEASUREMENT_ID` para habilitar la opción. Las credenciales de MySQL y la CA van a variables secretas de Vercel; nunca a Git.
+
+Comandos principales: `npm run build`, `npm run db:migrate`, `npm run db:import-references` y `npm run admin:create`.

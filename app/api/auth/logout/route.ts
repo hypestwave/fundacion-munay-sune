@@ -1,0 +1,2 @@
+import {NextRequest,NextResponse} from "next/server";import {removeSession,sessionCookieName} from "@/src/lib/auth";import {apiError} from "@/src/lib/api";export const runtime="nodejs";
+export async function POST(req:NextRequest){try{await removeSession(req.cookies.get(sessionCookieName)?.value);const res=NextResponse.json({ok:true});res.cookies.delete(sessionCookieName);return res}catch(e){return apiError(e)}}

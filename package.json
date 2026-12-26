@@ -1,0 +1,55 @@
+{
+  "name": "fundacion-munay-sune-publicacion",
+  "version": "1.0.0",
+  "description": "Sitio institucional y observatorio territorial de Fundación Munay Sune.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:import-references": "python scripts/prepare-reference-workbooks.py && node scripts/import-reference-workbooks.mjs",
+    "admin:create": "node scripts/create-admin.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hypestwave/fundacion-munay-sune.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/hypestwave/fundacion-munay-sune/issues"
+  },
+  "homepage": "https://github.com/hypestwave/fundacion-munay-sune#readme",
+  "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@mui/x-data-grid": "^9.20.0",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4",
+    "mysql2": "^3.27.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0",
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

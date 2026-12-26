@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {getPool} from "@/src/lib/db";import {apiError} from "@/src/lib/api";export const runtime="nodejs";export const dynamic="force-dynamic";
+export async function GET(){try{const [rows]=await getPool().query<any[]>("SELECT id,bill_code billCode,title,chamber,legislature,status,category,summary,source_url sourceUrl,updated_at updatedAt FROM legislative_agenda ORDER BY updated_at DESC LIMIT 200");return NextResponse.json({rows})}catch(e){return apiError(e)}}

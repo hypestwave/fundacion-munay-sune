@@ -1,0 +1,51 @@
+import { mysqlTable, serial, int, varchar, text, boolean, decimal, date, timestamp, mysqlEnum, uniqueIndex, index } from "drizzle-orm/mysql-core";
+
+export const users = mysqlTable("users", {
+  id: serial("id").primaryKey(), email: varchar("email", { length: 190 }).notNull(),
+  displayName: varchar("display_name", { length: 160 }).notNull(), passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  role: mysqlEnum("role", ["ADMIN", "EDITOR", "ANALYST", "READER"]).notNull().default("READER"),
+  active: boolean("active").notNull().default(true), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [uniqueIndex("users_email_uq").on(t.email)]);
+export const sessions = mysqlTable("auth_sessions", {
+  id: serial("id").primaryKey(), userId: int("user_id", { unsigned: true }).notNull(), tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [uniqueIndex("sessions_token_uq").on(t.tokenHash), index("sessions_user_idx").on(t.userId)]);
+export const poas = mysqlTable("poas", {
+  id: serial("id").primaryKey(), code: varchar("code", { length: 64 }).notNull(), name: text("name").notNull(), executor: varchar("executor", { length: 500 }),
+  license: varchar("license", { length: 40 }), isPomcas: boolean("is_pomcas"), dataScope: mysqlEnum("data_scope",["CURRENT","HISTORICAL","SOURCE_DELETED"]).notNull().default("CURRENT"), sector: varchar("sector", { length: 160 }), registeredOn: date("registered_on", { mode: "string" }), sourceUpdatedAt: timestamp("source_updated_at").defaultNow().notNull(),
+}, t => [uniqueIndex("poas_code_uq").on(t.code), index("poas_sector_idx").on(t.sector)]);
+export const communities = mysqlTable("communities", {
+  id: serial("id").primaryKey(), signature: varchar("signature", { length: 64 }).notNull(), name: text("name").notNull(),
+  people: varchar("people", { length: 220 }), ethnicGroup: varchar("ethnic_group", { length: 100 }), communityType: varchar("community_type", { length: 100 }), department: varchar("department", { length: 180 }), municipality: varchar("municipality", { length: 180 }), region: varchar("region", { length: 180 }), daneDepartment: varchar("dane_department", { length: 2 }), daneMunicipality: varchar("dane_municipality", { length: 5 }),
+}, t => [uniqueIndex("communities_signature_uq").on(t.signature), index("communities_department_idx").on(t.department), index("communities_people_idx").on(t.people)]);
+export const poaCommunities = mysqlTable("poa_communities", {
+  id: serial("id").primaryKey(), poaId: int("poa_id", { unsigned: true }).notNull(), communityId: int("community_id", { unsigned: true }).notNull(),
+  status: varchar("status", { length: 120 }), stage: varchar("stage", { length: 180 }), managementStatus: varchar("management_status",{length:180}), certifiedPopulation:int("certified_population",{unsigned:true}), totalCommunities:int("total_communities",{unsigned:true}), pine:varchar("pine",{length:120}), agreements:varchar("has_agreements",{length:80}), docketNumber:varchar("docket_number",{length:180}), isCompleted:boolean("is_completed"),isLastStage:boolean("is_last_stage"),sourceRecordedAt:date("source_recorded_at",{mode:"string"}),
+}, t => [uniqueIndex("poa_community_uq").on(t.poaId, t.communityId), index("poa_community_stage_idx").on(t.stage), index("poa_community_status_idx").on(t.status)]);
+export const locations = mysqlTable("project_locations", {
+  id: serial("id").primaryKey(), poaId: int("poa_id", { unsigned: true }).notNull(), communityId: int("community_id", { unsigned: true }),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }).notNull(), longitude: decimal("longitude", { precision: 10, scale: 7 }).notNull(),
+  precision: mysqlEnum("precision", ["MUNICIPALITY", "COMMUNITY", "PROJECT", "SITE"]).notNull(), source: varchar("source", { length: 500 }).notNull(),
+  publicLabel: varchar("public_label", { length: 220 }), isPublic: boolean("is_public").notNull().default(false), verifiedBy: int("verified_by", { unsigned: true }), verifiedAt: timestamp("verified_at"),
+}, t => [index("locations_poa_idx").on(t.poaId), index("locations_public_idx").on(t.isPublic)]);
+export const norms = mysqlTable("norms", {
+  id: serial("id").primaryKey(), title: varchar("title", { length: 500 }).notNull(), kind: varchar("kind", { length: 100 }).notNull(), jurisdiction: varchar("jurisdiction", { length: 160 }),
+  category: varchar("category", { length: 220 }), authority: varchar("authority", { length: 220 }), issuedOn: date("issued_on", { mode: "string" }), summary: text("summary"), sourceUrl: varchar("source_url", { length: 1000 }).notNull(), status: varchar("status", { length: 100 }),
+}, t => [index("norms_category_idx").on(t.category), index("norms_issued_idx").on(t.issuedOn)]);
+export const agendaItems = mysqlTable("legislative_agenda", {
+  id: serial("id").primaryKey(), billCode: varchar("bill_code", { length: 180 }), title: varchar("title", { length: 700 }).notNull(), chamber: varchar("chamber", { length: 100 }), legislature: varchar("legislature", { length: 100 }), status: varchar("status", { length: 160 }), category: varchar("category", { length: 220 }), summary: text("summary"), sourceUrl: varchar("source_url", { length: 1000 }), updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, t => [index("agenda_status_idx").on(t.status), index("agenda_legislature_idx").on(t.legislature)]);
+export const publications = mysqlTable("publications", {
+  id: serial("id").primaryKey(), kind: mysqlEnum("kind", ["BOLETIN", "REPORTE", "BIBLIOTECA"]).notNull(), title: varchar("title", { length: 700 }).notNull(), summary: text("summary"), publishedOn: date("published_on", { mode: "string" }), pueblo: varchar("pueblo", { length: 220 }), topic: varchar("topic", { length: 240 }), sourceUrl: varchar("source_url", { length: 1000 }).notNull(), status: mysqlEnum("status", ["DRAFT", "PUBLISHED"]).notNull().default("DRAFT"), createdBy: int("created_by", { unsigned: true }), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [index("publications_kind_status_idx").on(t.kind, t.status), index("publications_published_idx").on(t.publishedOn)]);
+export const importRuns = mysqlTable("import_runs", {
+  id: serial("id").primaryKey(), filename: varchar("filename", { length: 255 }).notNull(), sha256: varchar("sha256", { length: 64 }).notNull(), sourceLabel:varchar("source_label",{length:160}).notNull(),status: mysqlEnum("status", ["STAGING","VALIDATED","COMMITTED","FAILED"]).notNull(), rowsRead: int("rows_read").notNull().default(0), poasCreated:int("poas_created").notNull().default(0),poasUpdated:int("poas_updated").notNull().default(0),communitiesCreated:int("communities_created").notNull().default(0),linksCreated:int("links_created").notNull().default(0),eventsAdded:int("events_added").notNull().default(0),reportJson:text("report_json"),message: text("message"), startedAt: timestamp("started_at").defaultNow().notNull(), finishedAt: timestamp("finished_at"), userId: int("user_id", { unsigned: true }),
+}, t => [index("imports_date_idx").on(t.startedAt)]);
+export const etlStageRows=mysqlTable("etl_stage_rows",{id:serial("id").primaryKey(),runId:int("run_id",{unsigned:true}).notNull(),rowNo:int("row_no",{unsigned:true}).notNull(),sourceKey:varchar("source_key",{length:64}).notNull(),communitySignature:varchar("community_signature",{length:64}).notNull(),payload:text("payload").notNull()},t=>[uniqueIndex("etl_stage_row_uq").on(t.runId,t.rowNo),index("etl_stage_pair_idx").on(t.runId,t.sourceKey,t.communitySignature)]);
+export const auditLogs = mysqlTable("audit_logs", {
+  id: serial("id").primaryKey(), userId: int("user_id", { unsigned: true }), action: varchar("action", { length: 160 }).notNull(), entity: varchar("entity", { length: 160 }), entityId: varchar("entity_id", { length: 160 }), details: text("details"), createdAt: timestamp("created_at").defaultNow().notNull(),
+}, t => [index("audit_date_idx").on(t.createdAt), index("audit_user_idx").on(t.userId)]);
+
+export const poaStageEvents = mysqlTable("poa_stage_events", {
+ id: serial("id").primaryKey(), eventKey: varchar("event_key", {length:64}).notNull(), poaId:int("poa_id",{unsigned:true}).notNull(), communityId:int("community_id",{unsigned:true}).notNull(), stage:varchar("stage",{length:180}), managementStatus:varchar("management_status",{length:180}), plannedOn:date("planned_on",{mode:"string"}), actualOn:date("actual_on",{mode:"string"}), adminActDate:date("admin_act_date",{mode:"string"}), adminActNumber:varchar("admin_act_number",{length:180}), managementId:varchar("management_id",{length:100}), isCompleted:boolean("is_completed"), isLastStage:boolean("is_last_stage"), docketNumber:varchar("docket_number",{length:180}), agreements:varchar("agreements",{length:80}), sourceLabel:varchar("source_label",{length:160}).notNull(), sourceSheet:varchar("source_sheet",{length:160}), sourceRow:int("source_row",{unsigned:true}), importRunId:int("import_run_id",{unsigned:true}), recordedAt:timestamp("recorded_at").defaultNow().notNull()
+},t=>[uniqueIndex("stage_events_key_uq").on(t.eventKey),index("stage_event_poa_idx").on(t.poaId),index("stage_event_community_idx").on(t.communityId),index("stage_event_actual_idx").on(t.actualOn)]);

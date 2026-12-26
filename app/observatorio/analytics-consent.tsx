@@ -1,0 +1,8 @@
+"use client";
+import Script from "next/script";
+import { useEffect,useState } from "react";
+import { Alert,Button,Stack,Typography } from "@mui/material";
+const measurementId=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+type Consent="accepted"|"rejected";
+declare global{interface Window{dataLayer?:unknown[];gtag?: (...args:unknown[])=>void}}
+export function AnalyticsConsent(){const[consent,setConsent]=useState<Consent|null>(null);useEffect(()=>{setConsent(localStorage.getItem("munay-analytics-consent") as Consent|null)},[]);const choose=(v:Consent)=>{localStorage.setItem("munay-analytics-consent",v);setConsent(v)};const enabled=Boolean(measurementId&&consent==="accepted");return <>{enabled&&<><Script src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} strategy="afterInteractive"/><Script id="munay-ga-init" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config','${measurementId}',{anonymize_ip:true});`}</Script></>}{measurementId&&consent===null&&<Alert className="analytics-banner" severity="info" icon={false}><Typography variant="subtitle2" sx={{fontWeight:750}}>Medición del sitio</Typography><Typography variant="body2" sx={{my:1}}>Google Analytics solo se activa si aceptas. Las métricas no se integran a una cadena de terceros ni se usan para perfilar comunidades.</Typography><Stack direction="row" spacing={1}><Button size="small" variant="contained" onClick={()=>choose("accepted")}>Aceptar analítica</Button><Button size="small" onClick={()=>choose("rejected")}>Continuar sin analítica</Button></Stack></Alert>}</>}
