@@ -58,7 +58,7 @@ export const observatorySources = mysqlTable("observatory_sources", {
   sourceUrl: varchar("source_url", { length: 1000 }).notNull(), apiUrl: varchar("api_url", { length: 1000 }), updateFrequency: varchar("update_frequency", { length: 80 }).notNull().default("Mensual · revisar metadatos"),
   licenseLabel: varchar("license_label", { length: 180 }), active: boolean("active").notNull().default(true), lastSyncAt: timestamp("last_sync_at"),
   lastSyncStatus: mysqlEnum("last_sync_status", ["PENDING", "SUCCEEDED", "PARTIAL", "FAILED", "MANUAL"]).notNull().default("PENDING"),
-  lastSyncCount: int("last_sync_count", { unsigned: true }).notNull().default(0), lastError: text("last_error"), createdBy: int("created_by", { unsigned: true }),
+  lastSyncCount: int("last_sync_count", { unsigned: true }).notNull().default(0), backfillOffset: int("backfill_offset", { unsigned: true }).notNull().default(0), backfillComplete: boolean("backfill_complete").notNull().default(false), lastError: text("last_error"), createdBy: int("created_by", { unsigned: true }),
   createdAt: timestamp("created_at").defaultNow().notNull(), updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, t => [uniqueIndex("observatory_source_key_uq").on(t.sourceKey), uniqueIndex("observatory_source_dataset_uq").on(t.datasetId), index("observatory_source_category_idx").on(t.category)]);
 export const sourceSyncRuns = mysqlTable("source_sync_runs", {
