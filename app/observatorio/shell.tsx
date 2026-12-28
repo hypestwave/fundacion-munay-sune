@@ -8,6 +8,7 @@ import MapRounded from "@mui/icons-material/MapRounded";
 import GavelRounded from "@mui/icons-material/GavelRounded";
 import AccountBalanceRounded from "@mui/icons-material/AccountBalanceRounded";
 import LibraryBooksRounded from "@mui/icons-material/LibraryBooksRounded";
+import AssessmentRounded from "@mui/icons-material/AssessmentRounded";
 import UploadFileRounded from "@mui/icons-material/UploadFileRounded";
 import StorageRounded from "@mui/icons-material/StorageRounded";
 import LoginRounded from "@mui/icons-material/LoginRounded";
@@ -20,6 +21,7 @@ const width = 248;
 const nav = [
   { href: "/observatorio", label: "Resumen", icon: <DashboardRounded /> },
   { href: "/observatorio/poas", label: "Proyectos y procesos", icon: <MapRounded /> },
+  { href: "/observatorio/reportes", label: "Reportes territoriales", icon: <AssessmentRounded /> },
   { href: "/observatorio/agenda", label: "Agenda legislativa", icon: <AccountBalanceRounded /> },
   { href: "/observatorio/normas", label: "Normas y jurisprudencia", icon: <GavelRounded /> },
   { href: "/observatorio/publicaciones", label: "Boletines y biblioteca", icon: <LibraryBooksRounded /> },
