@@ -14,6 +14,7 @@ import LoginRounded from "@mui/icons-material/LoginRounded";
 import ApiRounded from "@mui/icons-material/ApiRounded";
 import MenuRounded from "@mui/icons-material/MenuRounded";
 import { HelpCurtain } from "./help-curtain";
+import { AdminInbox } from "./admin-inbox";
 
 const width = 248;
 const nav = [
@@ -27,12 +28,13 @@ const nav = [
   { href: "/observatorio/cargas", label: "Carga y validación ETL", icon: <UploadFileRounded />, adminOnly: true },
 ];
 
-type MeResponse = { user: null | { role: string; displayName?: string } };
+type MeResponse = { user: null | { role: string; email?:string; displayName?: string } };
 
 export function ObservatoryShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<string | null>(null);
+  const [email,setEmail]=useState("");
   const visibleNav = useMemo(() => nav.filter((item) => !item.adminOnly || role === "ADMIN"), [role]);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
         if (!response.ok) return null;
         return (await response.json()) as MeResponse;
       })
-      .then((result) => setRole(result?.user?.role ?? null))
+      .then((result) => {setRole(result?.user?.role ?? null);setEmail(result?.user?.email??"")})
       .catch(() => setRole(null));
     return () => controller.abort();
   }, [path]);
@@ -77,6 +79,7 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
         </Box>
         <Chip size="small" label="Datos con fuente" variant="outlined" sx={{ display: { xs: "none", sm: "flex" }, borderColor: "#c8d4c7", color: "primary.dark" }} />
         <Tooltip title="Ayuda del módulo"><Box><HelpCurtain /></Box></Tooltip>
+        {role === "ADMIN" && email.toLowerCase()==="darioalejandrovv@gmail.com" && <AdminInbox />}
         <Tooltip title="Acceso institucional"><IconButton component={Link} href="/observatorio/acceso" aria-label="Acceso institucional"><LoginRounded /></IconButton></Tooltip>
       </Toolbar>
     </AppBar>

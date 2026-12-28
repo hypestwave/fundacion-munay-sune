@@ -35,6 +35,10 @@
     {
       "name": "Autenticación",
       "description": "Sesión de usuario mediante cookie HttpOnly"
+    },
+    {
+      "name": "Contacto",
+      "description": "Solicitudes públicas para API, colaboración y consultas generales"
     }
   ],
   "paths": {
@@ -670,6 +674,126 @@
           }
         }
       }
+    },
+    "/contacto": {
+      "post": {
+        "tags": [
+          "Contacto"
+        ],
+        "operationId": "createContactInquiry",
+        "summary": "Envía una solicitud de acceso o contacto",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInquiryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Solicitud registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Contacto"
+        ],
+        "operationId": "listContactInquiries",
+        "summary": "Lista mensajes para administración",
+        "description": "Restringido a ADMIN darioalejandrovv@gmail.com.",
+        "security": [
+          {
+            "MunaySession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bandeja de entrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unreadCount": {
+                      "type": "integer"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContactInquiry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/contacto/{id}/read": {
+      "post": {
+        "tags": [
+          "Contacto"
+        ],
+        "operationId": "markContactInquiryRead",
+        "summary": "Marca un mensaje como leído",
+        "security": [
+          {
+            "MunaySession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado actualizado"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1186,6 +1310,28 @@
               "null"
             ],
             "format": "uri-reference"
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Identificador del registro en la fuente. No es necesariamente un radicado."
+          },
+          "agendaTime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hora publicada por la fuente para la agenda."
+          },
+          "decisionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Fecha de decisión reportada por la fuente judicial; no se infiere de la fecha de actualización."
           }
         }
       },
@@ -1572,6 +1718,89 @@
             ]
           }
         }
+      },
+      "ContactInquiryInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "subject",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 190
+          },
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 220
+          },
+          "inquiryType": {
+            "type": "string",
+            "enum": [
+              "API",
+              "COLLABORATION",
+              "GENERAL"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 220
+          },
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 5000
+          },
+          "website": {
+            "type": "string",
+            "description": "Campo anti-spam oculto; mantener vacío."
+          }
+        }
+      },
+      "ContactInquiry": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContactInquiryInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "readAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "notifiedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
       }
     },
     "responses": {

@@ -62,3 +62,9 @@ Las colecciones de POAs, agenda, normas y publicaciones aceptan filtros LoopBack
 ```
 
 Los campos de filtro y orden se validan mediante listas permitidas en el servidor; los valores SQL se envían parametrizados. Bitácora y escritura de geometrías requieren cookie de sesión con rol editorial.
+
+## Contacto API
+
+El formulario de API y colaboración registra solicitudes en la entidad contact_inquiries. El buzón emergente se limita a la cuenta ADMIN darioalejandrovv@gmail.com; el API de bandeja valida el mismo rol y correo. Las alertas dentro del observatorio funcionan sin proveedor de correo. Para activar además aviso por email configura RESEND_API_KEY y RESEND_FROM_EMAIL como variables secretas del entorno.
+
+La matriz de visuales contrastadas con la explicación ONCPLI, con estado implementado/parcial/pendiente, está en [docs/onicpli-visual-status.md](docs/onicpli-visual-status.md).

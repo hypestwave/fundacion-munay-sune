@@ -13,7 +13,8 @@
     "db:import-municipality-points": "node scripts/import-municipality-reference-points.mjs",
     "db:import-references": "python scripts/prepare-reference-workbooks.py && node scripts/import-reference-workbooks.mjs",
     "admin:create": "node scripts/create-admin.mjs",
-    "catalog:import": "node scripts/import-observatory-catalogs.mjs"
+    "catalog:import": "node scripts/import-observatory-catalogs.mjs",
+    "db:seed-community-media": "node scripts/seed-community-media.mjs"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,6 @@
+import type{ReactNode}from"react";
+import{Box,Typography}from"@mui/material";
+
+export function PageHero({eyebrow,title,description,image="/assets/bosque.webp",actions,compact=false}:{eyebrow:string;title:string;description:string;image?:string;actions?:ReactNode;compact?:boolean}){
+  return <Box sx={{position:"relative",isolation:"isolate",overflow:"hidden",minHeight:compact?180:{xs:220,md:230},borderRadius:{xs:2.5,md:3.5},px:{xs:2.5,md:4},py:{xs:3,md:4},mb:2.5,display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:3,color:"#fff",backgroundImage:`linear-gradient(90deg,rgba(15,43,34,.86) 0%,rgba(15,43,34,.68) 52%,rgba(15,43,34,.25) 100%),url('${image}')`,backgroundPosition:"center 45%",backgroundSize:"cover",boxShadow:"0 12px 35px rgba(25,49,39,.12)"}}><Box sx={{position:"relative",zIndex:1,maxWidth:850}}><Typography variant="overline" sx={{color:"#d7e3d6",letterSpacing:1.4,fontWeight:700}}>{eyebrow}</Typography><Typography variant="h1" sx={{fontSize:{xs:31,sm:38,md:44},lineHeight:1.1,mt:.2,color:"#fff",overflowWrap:"anywhere"}}>{title}</Typography><Typography sx={{mt:1.1,maxWidth:760,color:"#f1f4ef",fontSize:{xs:14,sm:15.5},lineHeight:1.55}}>{description}</Typography></Box>{actions&&<Box sx={{position:"relative",zIndex:1,width:{xs:"100%",sm:290},flexShrink:0}}>{actions}</Box>}</Box>
+}
