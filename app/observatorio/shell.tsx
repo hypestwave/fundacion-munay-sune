@@ -40,6 +40,12 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
   const visibleNav = useMemo(() => nav.filter((item) => !item.adminOnly || role === "ADMIN"), [role]);
 
   useEffect(() => {
+    const previousZoom = document.documentElement.style.zoom;
+    document.documentElement.style.zoom = "80%";
+    return () => { document.documentElement.style.zoom = previousZoom; };
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin", signal: controller.signal })
       .then(async (response) => {
