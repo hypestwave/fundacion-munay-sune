@@ -1,0 +1,1630 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API del Observatorio Fundación Munay Sune",
+    "version": "1.0.0",
+    "description": "API JSON para explorar POAs, comunidades, agenda legislativa y judicial, normas, publicaciones y métricas del Observatorio territorial de Fundación Munay Sune. Las colecciones admiten filtros JSON compatibles con LoopBack 3/4 y la notación URL-encoded `filter[...]`. Operadores habilitados: igualdad directa y eq, neq, gt, gte, lt, lte, like, nlike, inq, nin, between; también combinadores and/or. Los campos se validan por allowlist en cada modelo. Para where se admiten el objeto JSON completo, filter[where]=JSON y filter[where][campo]=valor (incluido [operador]).",
+    "contact": {
+      "name": "Fundación Munay Sune",
+      "email": "darioalejandrovv@gmail.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Mismo dominio de la aplicación"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Observatorio · POAs",
+      "description": "Registros de POAs, relaciones comunitarias y localización"
+    },
+    {
+      "name": "Observatorio · Catálogos",
+      "description": "Agenda, normas y publicaciones"
+    },
+    {
+      "name": "Observatorio · Métricas",
+      "description": "Indicadores agregados"
+    },
+    {
+      "name": "POA · Gestión",
+      "description": "Bitácora y geometrías; requieren sesión editorial"
+    },
+    {
+      "name": "Autenticación",
+      "description": "Sesión de usuario mediante cookie HttpOnly"
+    }
+  ],
+  "paths": {
+    "/observatorio/poas": {
+      "get": {
+        "tags": [
+          "Observatorio · POAs"
+        ],
+        "operationId": "listPoaCommunityRelationships",
+        "summary": "Lista POAs y relaciones comunitarias",
+        "description": "Devuelve relaciones POA–comunidad paginadas, filtros disponibles, métricas y puntos geográficos. Se conservan los parámetros de búsqueda existentes `q`, `sector`, `department`, `status`, `limit` y `offset`. Campos LoopBack: id, poaId, code, name, executor, sector, department, municipality, community, people, status y stage.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Query"
+          },
+          {
+            "$ref": "#/components/parameters/Sector"
+          },
+          {
+            "$ref": "#/components/parameters/Department"
+          },
+          {
+            "$ref": "#/components/parameters/Status"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackFilter"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackWhere"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackLimit"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackSkip"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackOrder"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultados, facetas y puntos del mapa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoaCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/observatorio/poas/{code}": {
+      "get": {
+        "tags": [
+          "Observatorio · POAs"
+        ],
+        "operationId": "getPoa",
+        "summary": "Consulta la ficha pública de un POA",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PoaCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ficha de POA, comunidades, etapas, ubicaciones y geometrías públicas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoaDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/observatorio/poas/{code}/bitacora": {
+      "get": {
+        "tags": [
+          "POA · Gestión"
+        ],
+        "operationId": "listPoaLog",
+        "summary": "Lista la bitácora de un POA",
+        "security": [
+          {
+            "MunaySession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PoaCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notas internas y públicas disponibles para editores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LogEntry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "POA · Gestión"
+        ],
+        "operationId": "createPoaLog",
+        "summary": "Añade una interacción a la bitácora",
+        "security": [
+          {
+            "MunaySession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PoaCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registro creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "visibility": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/observatorio/poas/{code}/geometrias": {
+      "get": {
+        "tags": [
+          "POA · Gestión"
+        ],
+        "operationId": "listPoaGeometries",
+        "summary": "Consulta polígonos publicados o de gestión",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PoaCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Geometrías GeoJSON visibles para el usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GeometryRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "POA · Gestión"
+        ],
+        "operationId": "createPoaGeometry",
+        "summary": "Añade un polígono a un POA",
+        "security": [
+          {
+            "MunaySession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PoaCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeometryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Geometría creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "visibility": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "description": "La geometría excede el tamaño permitido"
+          }
+        }
+      }
+    },
+    "/observatorio/agenda": {
+      "get": {
+        "tags": [
+          "Observatorio · Catálogos"
+        ],
+        "operationId": "listAgenda",
+        "summary": "Busca agenda legislativa o jurisprudencia",
+        "description": "`type` acepta `LEGISLATIVE` o `JUDICIAL`. El límite de la API es 300 filas por respuesta. Campos filtrables: id, billCode, agendaType, chamber, court, caseCode, legislature, status, agendaDate, category, title, summary y filedOn.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LEGISLATIVE",
+                "JUDICIAL"
+              ],
+              "default": "LEGISLATIVE"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Query"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackFilter"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackWhere"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackLimit"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackSkip"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackOrder"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registros de agenda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgendaItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/observatorio/normas": {
+      "get": {
+        "tags": [
+          "Observatorio · Catálogos"
+        ],
+        "operationId": "listNorms",
+        "summary": "Busca normas y decisiones",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Query"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackFilter"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackWhere"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackLimit"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackSkip"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackOrder"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normas y decisiones encontradas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Norm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "description": "Campos LoopBack filtrables: id, title, kind, jurisdiction, category, authority, issuedOn y status. Se conserva la búsqueda textual q y el filtro category existentes."
+      }
+    },
+    "/observatorio/publicaciones": {
+      "get": {
+        "tags": [
+          "Observatorio · Catálogos"
+        ],
+        "operationId": "listPublications",
+        "summary": "Lista boletines, reportes y biblioteca",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BOLETIN",
+                "REPORTE",
+                "BIBLIOTECA"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackFilter"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackWhere"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackLimit"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackSkip"
+          },
+          {
+            "$ref": "#/components/parameters/LoopBackOrder"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publicaciones con URL original y copia local si existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Publication"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "description": "Campos LoopBack filtrables: id, kind, title, publishedOn, pueblo y topic. Solo expone fichas con estado publicado."
+      }
+    },
+    "/observatorio/metrics": {
+      "get": {
+        "tags": [
+          "Observatorio · Métricas"
+        ],
+        "operationId": "getMetrics",
+        "summary": "Obtiene métricas agregadas de POAs",
+        "responses": {
+          "200": {
+            "description": "Conteos y series para los tableros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrics"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "getCurrentUser",
+        "summary": "Consulta la sesión activa",
+        "responses": {
+          "200": {
+            "description": "Usuario o sesión anónima",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/User"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "login",
+        "summary": "Inicia sesión y establece cookie HttpOnly",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión iniciada",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Cookie HttpOnly munay_observatorio_session; SameSite=Lax y Secure en producción."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "logout",
+        "summary": "Cierra la sesión y elimina la cookie",
+        "responses": {
+          "200": {
+            "description": "Sesión cerrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "MunaySession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "munay_observatorio_session",
+        "description": "Cookie de sesión emitida por `/auth/login`. Las operaciones de escritura permiten rol ADMIN o EDITOR; solo ADMIN puede publicar registros."
+      }
+    },
+    "parameters": {
+      "PoaCode": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "example": "PROY-01456"
+      },
+      "Query": {
+        "name": "q",
+        "in": "query",
+        "description": "Búsqueda textual compatible con la ruta existente",
+        "schema": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "Sector": {
+        "name": "sector",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Department": {
+        "name": "department",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Status": {
+        "name": "status",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "LoopBackFilter": {
+        "name": "filter",
+        "in": "query",
+        "description": "Objeto LoopBack serializado en JSON. Admite where, limit, skip y order.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "{\"where\":{\"department\":\"Cauca\",\"status\":{\"like\":\"%Activo%\"}},\"limit\":25,\"skip\":0,\"order\":\"code ASC\"}"
+      },
+      "LoopBackWhere": {
+        "name": "filter[where]",
+        "in": "query",
+        "description": "Alternativa de filtro LoopBack para el objeto where (JSON). También se acepta `filter[where][campo]=valor`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "{\"department\":\"Cauca\",\"stage\":{\"neq\":null}}"
+      },
+      "LoopBackLimit": {
+        "name": "filter[limit]",
+        "in": "query",
+        "description": "Tamaño de página; cada endpoint aplica su propio máximo.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        }
+      },
+      "LoopBackSkip": {
+        "name": "filter[skip]",
+        "in": "query",
+        "description": "Filas a omitir. También se acepta `filter[offset]`.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "LoopBackOrder": {
+        "name": "filter[order]",
+        "in": "query",
+        "description": "Uno o más campos permitidos con dirección ASC o DESC.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "issuedOn DESC"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "EDITOR",
+              "ANALYST",
+              "READER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role"
+        ]
+      },
+      "PoaRelationship": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "poaId": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sector": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "department": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "municipality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "community": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "people": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mapCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "MapPoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "poaId": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "precisionLevel": {
+            "type": "string",
+            "enum": [
+              "MUNICIPALITY",
+              "COMMUNITY",
+              "PROJECT",
+              "SITE"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "municipality": {
+            "type": "string"
+          },
+          "community": {
+            "type": "string"
+          }
+        }
+      },
+      "PoaCollection": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoaRelationship"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "facets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPoint"
+            }
+          }
+        }
+      },
+      "Community": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "people": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ethnicGroup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "department": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "municipality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          },
+          "imageCredit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PoaDetail": {
+        "type": "object",
+        "properties": {
+          "poa": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "executor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sector": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dataScope": {
+                "type": "string"
+              }
+            }
+          },
+          "communities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Community"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPoint"
+            }
+          },
+          "publicLogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogEntry"
+            }
+          },
+          "publicGeometries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeometryRecord"
+            }
+          }
+        },
+        "required": [
+          "poa",
+          "communities",
+          "events",
+          "locations"
+        ]
+      },
+      "AgendaItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "billCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agendaType": {
+            "type": "string",
+            "enum": [
+              "LEGISLATIVE",
+              "JUDICIAL"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "chamber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "court": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caseCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agendaDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "localDocumentUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          }
+        }
+      },
+      "Norm": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "localDocumentUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Publication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BOLETIN",
+              "REPORTE",
+              "BIBLIOTECA"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "pueblo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "localDocumentUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "poas": {
+                "type": "integer"
+              },
+              "relationships": {
+                "type": "integer"
+              },
+              "communities": {
+                "type": "integer"
+              },
+              "verifiedLocations": {
+                "type": "integer"
+              }
+            }
+          },
+          "sectors": {
+            "$ref": "#/components/schemas/MetricRows"
+          },
+          "stages": {
+            "$ref": "#/components/schemas/MetricRows"
+          },
+          "statuses": {
+            "$ref": "#/components/schemas/MetricRows"
+          },
+          "departments": {
+            "$ref": "#/components/schemas/MetricRows"
+          }
+        }
+      },
+      "MetricRows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "LogEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "REUNION",
+              "INTERCAMBIO",
+              "VISITA",
+              "SEGUIMIENTO",
+              "ACUERDO",
+              "OTRO"
+            ]
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "PUBLIC"
+            ]
+          }
+        }
+      },
+      "LogInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "occurredOn"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "REUNION",
+              "INTERCAMBIO",
+              "VISITA",
+              "SEGUIMIENTO",
+              "ACUERDO",
+              "OTRO"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 220
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "communityId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "PUBLIC"
+            ]
+          }
+        }
+      },
+      "GeoJSONPolygon": {
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "Polygon",
+              "MultiPolygon"
+            ]
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2
+              }
+            }
+          }
+        }
+      },
+      "GeometryInput": {
+        "type": "object",
+        "required": [
+          "label",
+          "precisionNote",
+          "geometry"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "precisionNote": {
+            "type": "string",
+            "maxLength": 220
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "communityId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "PUBLIC"
+            ]
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJSONPolygon"
+          }
+        }
+      },
+      "GeometryRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "geometryType": {
+            "type": "string",
+            "enum": [
+              "Polygon",
+              "MultiPolygon"
+            ]
+          },
+          "geojson": {
+            "$ref": "#/components/schemas/GeoJSONPolygon"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "precisionNote": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "PUBLIC"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "community": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Parámetros o cuerpo no válidos",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Credenciales no válidas",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Se requiere una sesión con rol autorizado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No se encontró el registro",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Base de datos o servicio no disponible",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

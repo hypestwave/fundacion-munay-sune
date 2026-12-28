@@ -49,3 +49,16 @@ Los metadatos públicos de boletines y reportes ONCPLI se pueden registrar idemp
 La portada del observatorio prioriza el mapa OSM a pantalla completa, con una bienvenida por módulos en tarjetas, filtros geográficos y una tabla inferior DataGrid. El toolbar del DataGrid incluye búsqueda, filtros/orden de columnas, selector de columnas y exportación CSV/impresión. Las coordenadas verificadas del POA tienen un marcador distinto a las referencias de cabeceras municipales.
 
 `npm run db:import-municipality-points` sincroniza puntos municipales de [DIVIPOLA en el Portal Nacional de Datos Abiertos](https://www.datos.gov.co/d/gdxc-w37w), atribuido a DANE y con coordenadas a corte de 30-12-2024 (licencia CC BY-SA 4.0). La carga enlaza nombres de departamento y municipio normalizados; el marcador queda rotulado como referencia municipal, no como ubicación de obra. Los registros sin municipio identificable permanecen sin georreferencia: sin coordenadas del POA ni un municipio confirmado, no se puede inferir qué ciudad queda más cerca.
+
+## API JSON y filtros LoopBack
+
+La referencia interactiva está en [`/api/docs`](https://fundacion-munay-sune.vercel.app/api/docs) y el contrato JSON OpenAPI 3.1 en [`/openapi.json`](https://fundacion-munay-sune.vercel.app/openapi.json). Documenta los modelos de POA, comunidad, agenda, norma, publicación, bitácora, geometría y métricas.
+
+Las colecciones de POAs, agenda, normas y publicaciones aceptan filtros LoopBack 3/4 con allowlist por modelo. Se implementan `where`, `limit`, `skip`/`offset` y `order`; el `where` admite igualdad, `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `inq`, `nin`, `between`, `and` y `or`. El límite máximo depende del endpoint (POAs 100; agenda 300; normas/publicaciones 250). También siguen disponibles parámetros previos como `q`, `sector`, `department`, `status`, `category` y `kind`.
+
+```text
+/api/observatorio/poas?filter={"where":{"department":"Cauca","stage":{"neq":null}},"limit":25,"skip":0,"order":"code ASC"}
+/api/observatorio/poas?filter[where][department]=Cauca&filter[where][stage][neq]=null&filter[limit]=25&filter[order]=code%20ASC
+```
+
+Los campos de filtro y orden se validan mediante listas permitidas en el servidor; los valores SQL se envían parametrizados. Bitácora y escritura de geometrías requieren cookie de sesión con rol editorial.
