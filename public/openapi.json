@@ -39,6 +39,14 @@
     {
       "name": "Contacto",
       "description": "Solicitudes públicas para API, colaboración y consultas generales"
+    },
+    {
+      "name": "Observatorio · Reportes",
+      "description": "Informes territoriales filtrables de POAs, comunidades, etapas, sectores, geografía y fuentes."
+    },
+    {
+      "name": "Biblioteca local",
+      "description": "Búsqueda por términos en PDFs archivados con coincidencias por número de página."
     }
   ],
   "paths": {
@@ -794,6 +802,288 @@
           }
         }
       }
+    },
+    "/observatorio/reportes": {
+      "get": {
+        "tags": [
+          "Observatorio · Reportes"
+        ],
+        "operationId": "getTerritorialPoaReport",
+        "summary": "Calcula un reporte territorial filtrable",
+        "description": "Devuelve cobertura, evolución por fecha explícita, etapas, estados, sectores, territorios, comunidades, registros y puntos geográficos. Las asociaciones POA–comunidad describen registros y no concluyen por sí solas afectación o causalidad.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "municipality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "people",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "community",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtro territorial o de registro."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fecha ISO para acotar eventos con fecha explícita."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fecha ISO para acotar eventos con fecha explícita."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen, agregaciones, mapa y hasta 5000 vínculos registrados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    },
+                    "stages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "statuses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sectors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "departments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "municipalities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "communities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Publication"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/observatorio/biblioteca": {
+      "get": {
+        "tags": [
+          "Biblioteca local"
+        ],
+        "operationId": "searchLocalPdfLibrary",
+        "summary": "Busca términos y páginas coincidentes en PDFs locales",
+        "description": "El índice conserva términos y números de página, no el texto extraído de los documentos. La vista previa abre la copia local.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "description": "Uno o más términos; se requieren coincidencias de todos ellos."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documentos y páginas con coincidencias",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "indexedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "region": {
+                            "type": "string"
+                          },
+                          "people": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "topics": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "localUrl": {
+                            "type": "string"
+                          },
+                          "sourceUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "pageCount": {
+                            "type": "integer"
+                          },
+                          "searchablePages": {
+                            "type": "integer"
+                          },
+                          "pages": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1449,6 +1739,13 @@
               "null"
             ],
             "format": "uri-reference"
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Territorio identificado en los metadatos de la publicación"
           }
         }
       },

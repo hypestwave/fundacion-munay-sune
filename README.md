@@ -6,6 +6,7 @@ Sitio institucional y Observatorio territorial de derechos humanos, consulta pre
 
 - Las páginas institucionales conservan el sitio previo en `public/` y mantienen el enlace **Observatorio** en su navegación.
 - `/observatorio`: tablero de POAs, filtros en vivo, resultados paginados y mapa OpenStreetMap.
+- `/observatorio/reportes`: informes filtrables por territorio, comunidad, sector, etapa y periodo, con métricas, mapa, relaciones POA–comunidad y descargas CSV/JSON o impresión a PDF.
 - `/observatorio/poas/[código]`: ficha de proyecto, comunidad, etapas y procedencia de cada registro.
 - `/observatorio/agenda`, `/observatorio/normas` y `/observatorio/publicaciones`: catálogos de seguimiento legislativo, fuentes jurídicas e investigación.
 - `/observatorio/cargas`: carga Excel por lotes, revisión de diferencias y aplicación con permisos de administración.
@@ -26,7 +27,13 @@ No se habilita recuperación de contraseña por correo en este MVP. Las contrase
 
 `npm run db:import-references` procesa los libros presentes en `../Referentes/POAs.xlsx` y `../Referentes/Análisis BD POAS DANCP.xlsx`. No copia los Excel al repositorio. El mapeo conserva los snapshots de 2020, 2021 y febrero de 2022 como historial; modela proyecto, comunidad, vínculo y evento de etapa por separado; normaliza firmas de comunidad de forma determinista; registra hoja, fila y fuente; y no elimina un registro por estar ausente en otra carga. Los POAs retirados se etiquetan como retirados en su fuente.
 
-Las fuentes aportadas no contienen latitud/longitud; por eso el mapa se entrega vacío y la ETL no geocodifica nombres. Una ubicación requiere coordenadas, fuente, nivel de precisión y aprobación antes de hacerse pública. No se usa LLM.
+El mapa distingue coordenadas verificadas del proyecto y referencias de cabecera municipal. Estas últimas sirven para lectura regional y no se presentan como sitios de obra. Una ubicación precisa requiere coordenadas, fuente, nivel de precisión y aprobación antes de hacerse pública. No se usa LLM.
+
+## Reportes y biblioteca documental
+
+Los reportes incluyen cobertura, indicadores de calidad, evolución de etapas fechadas, distribución por sector y territorio, comunidades vinculadas y tabla con procedencia. La incidencia se describe como relación documentada; el sistema no infiere causalidad ni afectación jurídica.
+
+Los PDF archivados en `public/documentos/fuentes-oficiales/` se buscan por términos y páginas. Ejecuta `npm run library:index` tras añadir o reemplazar documentos para regenerar `public/documentos/biblioteca/indice-local.json`. Cada coincidencia permite abrir el archivo local en su página; el índice conserva términos y páginas, no copia el texto extraído.
 
 ## Analítica y publicación
 
