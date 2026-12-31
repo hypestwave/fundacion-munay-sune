@@ -13,6 +13,9 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import RemoveRounded from "@mui/icons-material/RemoveRounded";
 import MyLocationRounded from "@mui/icons-material/MyLocationRounded";
+import BoltRounded from "@mui/icons-material/BoltRounded";
+import { FoundationHeader } from "../../foundation-header";
+import { SourceExplorer } from "./source-explorer";
 import type { AtlasDay, AtlasPlant } from "@/src/lib/energy-atlas";
 import { parseDcNetwork, solveDcFlow, type DcNetwork } from "@/src/lib/dc-flow";
 import { kindColors, kindLabels, plantIllustration, type PlantKind } from "./atlas-icons";
@@ -41,7 +44,7 @@ function Spark({values,active,color="#c4c9ce",area=false}:{values:(number|null)[
     {point&&<><line x1={point.x} x2={point.x} y1="4" y2="82" stroke={color} opacity=".5"/><circle cx={point.x} cy={point.y} r="3.5" fill={color}/></>}
   </svg>;
 }
-type Panel="search"|"layers"|"sources"|"generation"|"price"|"reservoir"|"cuts"|"plant"|null;
+type Panel="search"|"layers"|"sources"|"resources"|"generation"|"price"|"reservoir"|"cuts"|"plant"|null;
 
 export function EnergyAtlas(){
   const [latest,setLatest]=useState("");
@@ -122,16 +125,15 @@ export function EnergyAtlas(){
     {id:"cuts" as const,label:"Energía no atendida",value:cutTotal==null?"Sin dato":num(cutTotal)+" MWh",sub:day?.cuts.length?day.cuts.length+" registros por subárea":"Sin dato diario",values:[]}
   ];
   return <div className={styles.app} data-theme={dark?"dark":"light"}>
-    <header className={styles.header}>
-      <Link href="/index.html" className={styles.brand} title="Volver a Fundación Munay Sune"><span className={styles.logo}><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 36C10 28.5 8.3 19.3 11.7 11.4 19.7 13.4 26.9 20.8 21 36Z M21 36C32 28.5 33.7 19.3 30.3 11.4 22.3 13.4 15.1 20.8 21 36Z M21 36V18" stroke="currentColor" strokeWidth="1.5"/></svg></span><span>Munay Sune</span></Link>
-      <span className={styles.crumb}>›</span><strong className={styles.headerTitle}>Observatorio minero-energético</strong>
+    <FoundationHeader section="Atlas minero-energético">
       <nav className={styles.tools} aria-label="Herramientas del atlas">
         <button onClick={()=>open("search")} aria-expanded={panel==="search"}><SearchRounded/> <span>Buscar</span></button>
         <button onClick={()=>open("layers")} aria-expanded={panel==="layers"}><TuneRounded/> <span>Capas</span></button>
-        <button onClick={()=>open("sources")} aria-expanded={panel==="sources"}><MenuBookRounded/> <span>Fuentes</span></button>
+        <button onClick={()=>open("resources")} aria-expanded={panel==="resources"} title="Fuentes energéticas" aria-label="Fuentes energéticas"><BoltRounded/> <span>Fuentes</span></button>
+        <button onClick={()=>open("sources")} aria-expanded={panel==="sources"}><MenuBookRounded/> <span>Datos</span></button>
         <button className={styles.themeButton} onClick={toggleTheme} aria-label={dark?"Cambiar a tema claro":"Cambiar a tema oscuro"}>{dark?<LightModeOutlined/>:<DarkModeOutlined/>}</button>
       </nav>
-    </header>
+    </FoundationHeader>
     <main className={styles.stage}>
       <div className={styles.mapArea}>
         <MapView plants={mapped} hour={hour} dark={dark} labels={labels} selected={selected} onSelect={choose} reset={reset} zoom={zoom} lines={showNetwork?flow.lines:[]} showFlow={showFlow}/>
@@ -147,11 +149,12 @@ export function EnergyAtlas(){
         <button onClick={()=>{setReset(v=>v+1);setSelected(null);setPanel(null)}} aria-label="Centrar Colombia"><MyLocationRounded/></button>
       </div>
       {panel&&<aside className={styles.panel} role="dialog" aria-label="Detalle del atlas">
-        <div className={styles.panelHead}><strong>{{search:"Buscar plantas",layers:"Capas del mapa",sources:"Fuentes y metodología",generation:"Generación por hora",price:"Precio de bolsa",reservoir:"Embalses y ríos",cuts:"Energía no atendida",plant:"Ficha de planta"}[panel]}</strong>
+        <div className={styles.panelHead}><strong>{{search:"Buscar plantas",layers:"Capas del mapa",sources:"Datos y metodología",resources:"Fuentes energéticas",generation:"Generación por hora",price:"Precio de bolsa",reservoir:"Embalses y ríos",cuts:"Energía no atendida",plant:"Ficha de planta"}[panel]}</strong>
           <button onClick={()=>{setPanel(null);setSelected(null)}} aria-label="Cerrar panel"><CloseRounded/></button></div>
         {panel==="search"&&<><input className={styles.search} autoFocus placeholder="Nombre o código de planta" value={search} onChange={e=>setSearch(e.target.value)}/>
           {matches.map(p=><button className={styles.result} key={p.code} onClick={()=>choose(p)}><Illustration kind={p.kind}/><span>{p.name}<small>{p.code} · {p.location?"Con ubicación":"Sin ubicación"}</small></span></button>)}
           {!matches.length&&<p>Sin coincidencias para este corte.</p>}</>}
+        {panel==="resources"&&<SourceExplorer onMap={kind=>{setVisible(new Set([kind]));setPanel(null);setSelected(null)}}/>}
         {panel==="layers"&&<>
           <h3>Plantas por fuente</h3>
           {kinds.map(k=><label className={styles.layer} key={k}><Illustration kind={k}/><span><i style={{background:kindColors[k]}}/> {kindLabels[k]}</span><input type="checkbox" checked={visible.has(k)} onChange={()=>toggle(k)}/></label>)}

@@ -1,13 +1,13 @@
 .app {
-  --bg:#0a0a0a; --panel:#141414; --raised:#1b1b1b; --border:#2b2b2b;
-  --text:#f5f5f5; --muted:#a4a4a4; --hover:#252525; --shadow:0 12px 34px #0005;
+  --bg:#101b17; --panel:#182820; --raised:#20342a; --border:#354b3d;
+  --text:#f5f3e9; --muted:#b0bfb0; --hover:#30483a; --shadow:0 12px 34px #07120e66;
   position:fixed; inset:0; width:100%; height:100dvh; display:flex; flex-direction:column;
   background:var(--bg); color:var(--text); font-family:Inter,Arial,sans-serif;
   overflow:hidden; color-scheme:dark; z-index:1; font-size:14px;
 }
 .app[data-theme="light"] {
-  --bg:#f5f6f7; --panel:#fff; --raised:#f3f5f6; --border:#d6dbe0;
-  --text:#182027; --muted:#59636d; --hover:#e9eef2; --shadow:0 12px 34px #23334422;
+  --bg:#f4f2e9; --panel:#fffefa; --raised:#f1f2e8; --border:#d5ddcf;
+  --text:#214a3d; --muted:#526a5c; --hover:#e5ede2; --shadow:0 12px 34px #214a3d22;
   color-scheme:light;
 }
 .app * {box-sizing:border-box}
@@ -21,17 +21,28 @@
 .logo svg {width:26px;height:26px}
 .crumb {color:var(--muted);font-size:20px}
 .headerTitle {font-weight:650;white-space:nowrap}
-.tools {margin-left:auto;display:flex;gap:7px;align-items:center}
+.tools {display:flex;gap:7px;align-items:center}
 .tools button,.mapControls button,.panelHead button {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:7px 10px
 }
 .tools button:hover,.mapControls button:hover,.panelHead button:hover,.result:hover {background:var(--hover)}
 .tools svg,.mapControls svg,.panelHead svg,.play svg {width:18px;height:18px}
 .tools .themeButton {background:transparent;border-color:transparent;padding:6px}
+.tools button {background:#f4f2e9;border-color:#d5ddcf;color:#214a3d}
+.tools button:hover {background:#e5ede2}
+.sourceSelect {display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.sourceSelect select {width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px;font:inherit}
+.sourceCard {margin-top:12px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.sourceCard small {color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sourceCard h3 {color:var(--text);font-size:19px;margin:4px 0}
+.sourceCard h4 {font-size:13px;margin:12px 0 4px}
+.sourceCard ul {margin:4px 0;padding-left:19px;font-size:13px;color:var(--muted);line-height:1.6}
+.sourceCard button {display:block;border:1px solid var(--border);background:var(--hover);padding:7px 10px;border-radius:8px;margin:8px 0}
+.sourceCard a {display:inline-block;font-size:12px;margin-top:5px}
 .stage {position:relative;flex:1;min-height:0;overflow:hidden}
 .mapArea,.leaflet,.mapLoading {position:absolute;inset:0;width:100%;height:100%;background:var(--bg)}
 .leaflet {z-index:0;font-family:inherit;background:var(--bg)}
-.app[data-theme="dark"] .leaflet :global(.leaflet-tile-pane) {filter:invert(1) grayscale(1) brightness(.65) contrast(1.15)}
+.app[data-theme="dark"] .leaflet :global(.leaflet-tile-pane) {filter:invert(1) grayscale(1) sepia(.24) hue-rotate(75deg) brightness(.68) contrast(1.15)}
 .mapLoading {display:grid;place-items:center;color:var(--muted)}
 .plantIcon {background:transparent!important;border:0!important;filter:drop-shadow(0 2px 3px #0009)}
 .plantIcon svg {width:100%;height:100%}
