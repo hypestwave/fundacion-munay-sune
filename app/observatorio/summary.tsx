@@ -28,8 +28,6 @@ const number = (n:number) => n.toLocaleString("es-CO");
 export function ObservatorySummary() {
   const [data,setData] = useState<Metrics|null>(null);
   const [error,setError] = useState("");
-  const [welcome,setWelcome] = useState(true);
-  const [slide,setSlide] = useState(0);
   useEffect(()=>{const controller=new AbortController(); fetch("/api/observatorio/metrics",{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("No se pudieron cargar las métricas.");return r.json()}).then(setData).catch(e=>{if(e.name!=="AbortError")setError(e.message)});return()=>controller.abort()},[]);
   return <Box className="app-content" sx={{p:{xs:2,md:3},minHeight:"calc(100dvh - 68px)",bgcolor:"#f4f1e8"}}>
     <PageHero eyebrow="Resumen del Observatorio" title="Territorio y consulta previa" description="Explora registros, reportes y fuentes sobre la consulta previa libre e informada de los pueblos indígenas." image="/assets/observatorio-banners/territorio-01.webp"/>
@@ -45,6 +43,5 @@ export function ObservatorySummary() {
       <Card variant="outlined"><CardContent><Typography variant="h6">Actividad mensual documentada</Typography><Typography variant="caption" color="text.secondary">Eventos de etapa por fecha de realización o acto administrativo.</Typography>{data?.monthly?.map(m=><Stack key={m.month} direction="row" sx={{justifyContent:"space-between",py:.5,borderBottom:"1px solid #e1e6dc"}}><Typography variant="body2">{m.month}</Typography><Typography variant="body2">{number(m.value)} eventos · {number(m.poas)} POAs</Typography></Stack>)}</CardContent></Card>
       <Card variant="outlined"><CardContent><Typography variant="h6">Publicaciones incorporadas</Typography>{data?.recent?.map(p=><Typography key={p.id} variant="body2" sx={{my:1}}><a href={p.sourceUrl} target="_blank" rel="noreferrer">{p.title}</a> · {p.kind}</Typography>)}<Button component={Link} href="/observatorio/normas">Consultar jurisprudencia</Button></CardContent></Card>
     </Box>
-    <Dialog open={welcome} onClose={()=>setWelcome(false)} fullWidth maxWidth="sm"><DialogTitle>Conoce el Observatorio · {slide+1} de {modules.length}</DialogTitle><DialogContent><TerritoryBanner index={modules[slide].image}/><Stack direction="row" spacing={1} sx={{mt:2,alignItems:"center"}}>{modules[slide].icon}<Typography variant="h6">{modules[slide].title}</Typography></Stack><Typography color="text.secondary">{modules[slide].text}</Typography></DialogContent><DialogActions><Button onClick={()=>setWelcome(false)}>Cerrar</Button><IconButton aria-label="Anterior" onClick={()=>setSlide((slide+modules.length-1)%modules.length)}><ChevronLeftRounded/></IconButton><IconButton aria-label="Siguiente" onClick={()=>setSlide((slide+1)%modules.length)}><ChevronRightRounded/></IconButton></DialogActions></Dialog>
   </Box>;
 }

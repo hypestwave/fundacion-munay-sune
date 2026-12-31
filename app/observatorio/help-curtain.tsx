@@ -1,23 +1,51 @@
 "use client";
-import {useState} from "react";
-import {usePathname} from "next/navigation";
-import {Box,Button,Dialog,DialogActions,DialogContent,DialogTitle,IconButton,Stack,Typography} from "@mui/material";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, Typography } from "@mui/material";
 import HelpOutlineRounded from "@mui/icons-material/HelpOutlineRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import MapRounded from "@mui/icons-material/MapRounded";
+import DashboardRounded from "@mui/icons-material/DashboardRounded";
 import GavelRounded from "@mui/icons-material/GavelRounded";
 import LibraryBooksRounded from "@mui/icons-material/LibraryBooksRounded";
-import UploadFileRounded from "@mui/icons-material/UploadFileRounded";
 import AccountBalanceRounded from "@mui/icons-material/AccountBalanceRounded";
 import AssessmentRounded from "@mui/icons-material/AssessmentRounded";
-import SearchRounded from "@mui/icons-material/SearchRounded";
-const guides=[
- {match:(p:string)=>p==="/observatorio",title:"Proyectos, obras y actividades",image:"/assets/rio.webp",icon:<MapRounded/>,intro:"Consulta POAs y sus comunidades vinculadas, y revisa fuentes sobre consulta previa, libre e informada.",steps:["Busca por código, nombre, entidad o comunidad.","Filtra el mapa y la tabla por sector, departamento y estado.","Abre la ficha para revisar etapas, reseñas públicas, vínculos y fuentes."]},
- {match:(p:string)=>p.startsWith("/observatorio/reportes"),title:"Reportes territoriales",image:"/assets/humedal.webp",icon:<AssessmentRounded/>,intro:"Compara los registros por región, sector, comunidad, etapa y estado.",steps:["Aplica filtros de territorio, comunidad o periodo.","Revisa tendencias, cobertura y distribución en el mapa.","Descarga la tabla o imprime el informe como PDF."]},
- {match:(p:string)=>p.startsWith("/observatorio/poas/"),title:"Ficha de proyecto, obra o actividad",image:"/assets/biodiversidad.webp",icon:<MapRounded/>,intro:"Revisa comunidades relacionadas, contexto público y evidencia de consulta previa, libre e informada.",steps:["Consulta la etapa y el estado informados para cada comunidad.","Contrasta las reseñas con fuentes y autoridades propias.","Verifica en fuentes primarias el proceso de consulta y su relación con el proyecto."]},
- {match:(p:string)=>p.startsWith("/observatorio/agenda"),title:"Agenda legislativa y judicial",image:"/assets/comunidad.webp",icon:<AccountBalanceRounded/>,intro:"Consulta iniciativas y decisiones con sus fechas y documentos.",steps:["Elige agenda legislativa o judicial.","Filtra en Calendario, Tabla o Archivos.","Abre la ficha o previsualiza el PDF asociado."]},
- {match:(p:string)=>p.startsWith("/observatorio/normas"),title:"Normas y jurisprudencia",image:"/assets/biodiversidad.webp",icon:<GavelRounded/>,intro:"Filtra instrumentos jurídicos por tema, autoridad y jurisdicción.",steps:["Busca por título o tema.","Comprueba el estado reportado y la fecha.","Previsualiza el PDF local o abre la fuente oficial."]},
- {match:(p:string)=>p.startsWith("/observatorio/publicaciones"),title:"Biblioteca documental",image:"/assets/fauna.webp",icon:<LibraryBooksRounded/>,intro:"Busca boletines, reportes y publicaciones locales por tema y territorio.",steps:["Busca un término dentro del índice de PDF.","Abre una coincidencia por número de página.","Conserva el archivo local y consulta la fuente de publicación."]},
- {match:(p:string)=>p.startsWith("/observatorio/cargas"),title:"Carga ETL",image:"/assets/rio.webp",icon:<UploadFileRounded/>,intro:"La carga de POAs se revisa antes de aplicar cambios.",steps:["Selecciona un Excel de hasta 32 MB.","Revisa conteos y advertencias.","Solo ADMIN aplica la carga validada."]},
+import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
+import ApiRounded from "@mui/icons-material/ApiRounded";
+import banners from "./banner-manifest.json";
+
+const slides = [
+  { path:"/observatorio", title:"Resumen", icon:<DashboardRounded/>, image:0, text:"Consulta indicadores, actividad mensual y accesos a las herramientas del Observatorio.", tips:["Revisa los conteos y la distribución por sector.","Abre un módulo para profundizar en sus registros."] },
+  { path:"/observatorio/poas", title:"Proyectos, Obras y Actividades (POA)", icon:<MapRounded/>, image:8, text:"Explora proyectos y comunidades vinculadas a procesos de consulta previa libre e informada.", tips:["Filtra el mapa y la tabla por territorio, sector o estado.","Abre un marcador para consultar etapas y fuentes."] },
+  { path:"/observatorio/reportes", title:"Reportes territoriales", icon:<AssessmentRounded/>, image:15, text:"Compara registros por territorio, comunidad, sector y periodo.", tips:["Aplica filtros para definir el corte.","Descarga tablas o guarda el informe como PDF."] },
+  { path:"/observatorio/agenda", title:"Agenda legislativa y judicial", icon:<AccountBalanceRounded/>, image:22, text:"Consulta actuaciones y decisiones con sus fechas y documentos de origen.", tips:["Alterna entre calendario, tabla y archivos.","Abre una ficha para revisar sus metadatos."] },
+  { path:"/observatorio/normas", title:"Normas y jurisprudencia", icon:<GavelRounded/>, image:29, text:"Localiza normas y providencias para apoyar la investigación jurídica.", tips:["Busca por tema, autoridad o jurisdicción.","Consulta el documento y su fuente."] },
+  { path:"/observatorio/publicaciones", title:"Boletines y biblioteca", icon:<LibraryBooksRounded/>, image:36, text:"Consulta publicaciones y documentos asociados al seguimiento territorial.", tips:["Busca por pueblo, región o tema.","Previsualiza los PDF disponibles."] },
+  { path:"/api/docs", title:"API y Swagger", icon:<ApiRounded/>, image:43, text:"Consulta los modelos y filtros de la API documentada.", tips:["Revisa las rutas y parámetros disponibles.","Consulta las respuestas desde Swagger."] },
 ];
-export function HelpCurtain(){const path=usePathname();const guide=guides.find(x=>x.match(path))||guides[0];const[open,setOpen]=useState(false);return <><IconButton onClick={()=>setOpen(true)} aria-label={`Ayuda: ${guide.title}`} color="primary"><HelpOutlineRounded/></IconButton><Dialog open={open} onClose={()=>setOpen(false)} fullWidth maxWidth="sm" sx={{"& .MuiBackdrop-root":{backdropFilter:"blur(4px)"}}}><DialogTitle sx={{display:"flex",alignItems:"center",gap:1,fontFamily:"Georgia,serif"}}>{guide.icon}{guide.title}<IconButton aria-label="Cerrar ayuda" onClick={()=>setOpen(false)} sx={{ml:"auto"}}><CloseRounded/></IconButton></DialogTitle><DialogContent dividers sx={{p:0}}><Box className="info-curtain-art" sx={{height:150,backgroundImage:`linear-gradient(90deg,#183c32dd,#183c3250),url("${guide.image}")`,backgroundSize:"cover",backgroundPosition:"center"}}/><Box sx={{p:3}}><Typography color="text.secondary" sx={{mb:2}}>{guide.intro}</Typography><Stack spacing={1}>{guide.steps.map((step,i)=><Stack key={step} direction="row" spacing={1} sx={{alignItems:"flex-start"}}><Box sx={{flex:"0 0 25px",height:25,borderRadius:"50%",display:"grid",placeItems:"center",bgcolor:"#e7eee5",color:"primary.main",fontWeight:700,fontSize:12}}>{i+1}</Box><Typography variant="body2" sx={{pt:.35}}>{step}</Typography></Stack>)}</Stack></Box></DialogContent><DialogActions sx={{px:3,pb:2}}><Button variant="contained" onClick={()=>setOpen(false)}>Volver al módulo</Button></DialogActions></Dialog></>}
+
+export function HelpCurtain() {
+  const path = usePathname();
+  const [open,setOpen] = useState(false);
+  const [index,setIndex] = useState(0);
+  const current = Math.max(0,slides.findIndex(s=>s.path!=="/observatorio" && path.startsWith(s.path)));
+  useEffect(()=>{setIndex(current);setOpen(true)},[]);
+  useEffect(()=>{const handler=()=>{setIndex(current);setOpen(true)};window.addEventListener("observatory-open-help",handler);return()=>window.removeEventListener("observatory-open-help",handler)},[current]);
+  const showHelp = () => { setIndex(current); setOpen(true); };
+  const slide = slides[index];
+  return <>
+    <IconButton onClick={showHelp} aria-label="Abrir recorrido de ayuda" color="primary"><HelpOutlineRounded/></IconButton>
+    <Dialog open={open} onClose={()=>setOpen(false)} fullWidth maxWidth="sm" aria-labelledby="help-carousel-title">
+      <DialogTitle id="help-carousel-title" sx={{display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"Georgia,serif"}}>Guía del Observatorio <IconButton aria-label="Cerrar guía" onClick={()=>setOpen(false)}><CloseRounded/></IconButton></DialogTitle>
+      <DialogContent sx={{pt:"8px!important"}}>
+        <Box sx={{minHeight:190,p:2.5,borderRadius:2.5,display:"flex",flexDirection:"column",justifyContent:"flex-end",color:"white",backgroundImage:`linear-gradient(0deg,rgba(16,43,34,.95),rgba(16,43,34,.22)),url('${banners[slide.image].image}')`,backgroundSize:"cover",backgroundPosition:"center"}}>
+          <Box sx={{mb:1,"& svg":{fontSize:30}}}>{slide.icon}</Box><Typography variant="h5" sx={{fontFamily:"Georgia,serif"}}>{slide.title}</Typography><Typography variant="body2" sx={{mt:.7}}>{slide.text}</Typography>
+        </Box>
+        <Stack spacing={.8} sx={{mt:1.5}}>{slide.tips.map(t=><Typography key={t} variant="body2" color="text.secondary">• {t}</Typography>)}</Stack>
+        <Typography variant="caption" color="text.secondary" sx={{display:"block",mt:1.5}}>Diapositiva {index+1} de {slides.length}</Typography>
+      </DialogContent>
+      <DialogActions sx={{px:2.5,pb:2,justifyContent:"space-between"}}><Button onClick={()=>setOpen(false)}>Cerrar guía</Button><Stack direction="row" spacing={.5}><IconButton aria-label="Diapositiva anterior" disabled={index===0} onClick={()=>setIndex(i=>i-1)}><ChevronLeftRounded/></IconButton><IconButton aria-label="Diapositiva siguiente" disabled={index===slides.length-1} onClick={()=>setIndex(i=>i+1)}><ChevronRightRounded/></IconButton></Stack></DialogActions>
+    </Dialog>
+  </>;
+}
