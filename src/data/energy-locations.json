@@ -1,0 +1,11 @@
+{
+  "PES1": {"lat":6.9095315,"lng":-75.8296709,"label":"Embalse Hidroituango","approximate":true},
+  "GVIO": {"lat":4.7209531,"lng":-73.4963133,"label":"Embalse del Guavio","approximate":true},
+  "SNCR": {"lat":6.2290698,"lng":-74.8654953,"label":"Embalse Punchiná","approximate":true},
+  "CHBG": {"lat":2.7083629,"lng":-75.4298704,"label":"Central hidroeléctrica Betania","approximate":false},
+  "QUI1": {"lat":2.3165719,"lng":-75.6370736,"label":"Embalse El Quimbo","approximate":true},
+  "TCDT": {"lat":10.3584105,"lng":-75.4860197,"label":"Termocandelaria","approximate":false},
+  "GTPE": {"lat":6.2855878,"lng":-75.1799709,"label":"Embalse El Peñol","approximate":true},
+  "SLVJ": {"lat":2.8564453,"lng":-76.6871222,"label":"Embalse de Salvajina","approximate":true},
+  "EPFV": {"lat":9.7832,"lng":-73.71996,"label":"Subestación Parque Fotovoltaico El Paso","approximate":true}
+}
