@@ -91,6 +91,15 @@
           },
           {
             "$ref": "#/components/parameters/LoopBackOrder"
+          },
+          {
+            "name": "includePoints",
+            "in": "query",
+            "description": "Incluye los puntos geográficos del mapa. Por defecto se omiten.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -377,6 +386,17 @@
           },
           {
             "$ref": "#/components/parameters/LoopBackOrder"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Cantidad máxima de registros, hasta 300.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300,
+              "default": 300
+            }
           }
         ],
         "responses": {
@@ -1081,6 +1101,33 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/observatorio/seguimiento": {
+      "get": {
+        "tags": [
+          "Observatorio · Métricas"
+        ],
+        "summary": "Consultar seguimiento diario y reportes mensuales",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Mes del reporte en formato AAAA-MM",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Corte reciente e históricos, o reporte mensual"
+          },
+          "404": {
+            "description": "Mes sin reporte"
           }
         }
       }
