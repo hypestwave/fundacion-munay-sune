@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPool } from "@/src/lib/db";
 import { syncExternalSource } from "@/src/lib/source-sync";
+import { normalizeCatalogBatch, captureObservatorySnapshot } from "@/src/lib/observatory-monitoring";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -20,5 +21,11 @@ export async function GET(request: NextRequest) {
       results.push({ sourceId: source.id, title: source.title, status: "FAILED", error: error instanceof Error ? error.message : "Falló la solicitud." });
     }
   }
-  return NextResponse.json({ ok: results.every((row) => row.status !== "FAILED"), attempted: results.length, results });
+  try {
+    const normalization=await normalizeCatalogBatch();
+    const snapshot=await captureObservatorySnapshot(normalization);
+    return NextResponse.json({ ok: results.every((row) => row.status !== "FAILED"), attempted: results.length, results, normalization, snapshot });
+  } catch(error) {
+    return NextResponse.json({ok:false,attempted:results.length,results,monitoringError:error instanceof Error?error.message:"No se pudo registrar el seguimiento."},{status:500});
+  }
 }

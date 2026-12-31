@@ -13,6 +13,7 @@ import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import { TerritoryBanner } from "./territory-banner";
 import { PageHero } from "./page-hero";
 import banners from "./banner-manifest.json";
+import { MonitoringPanel } from "./monitoring-panel";
 
 const modules = [
   { title:"Proyectos, Obras y Actividades (POA)", text:"Mapa, comunidades y etapas de consulta previa libre e informada.", href:"/observatorio/poas", icon:<MapRounded/>, image:2 },
@@ -43,5 +44,6 @@ export function ObservatorySummary() {
       <Card variant="outlined"><CardContent><Typography variant="h6">Actividad mensual documentada</Typography><Typography variant="caption" color="text.secondary">Eventos de etapa por fecha de realización o acto administrativo.</Typography>{data?.monthly?.map(m=><Stack key={m.month} direction="row" sx={{justifyContent:"space-between",py:.5,borderBottom:"1px solid #e1e6dc"}}><Typography variant="body2">{m.month}</Typography><Typography variant="body2">{number(m.value)} eventos · {number(m.poas)} POAs</Typography></Stack>)}</CardContent></Card>
       <Card variant="outlined"><CardContent><Typography variant="h6">Publicaciones incorporadas</Typography>{data?.recent?.map(p=><Typography key={p.id} variant="body2" sx={{my:1}}><a href={p.sourceUrl} target="_blank" rel="noreferrer">{p.title}</a> · {p.kind}</Typography>)}<Button component={Link} href="/observatorio/normas">Consultar jurisprudencia</Button></CardContent></Card>
     </Box>
+    <MonitoringPanel/>
   </Box>;
 }
