@@ -1,2 +1,2 @@
-import { Dashboard } from "./dashboard";
-export default function Page(){return <Dashboard/>;}
+import { ObservatorySummary } from "./summary";
+export default function Page(){return <ObservatorySummary/>;}

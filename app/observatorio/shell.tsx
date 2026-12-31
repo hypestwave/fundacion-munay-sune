@@ -58,12 +58,6 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
   }, [path]);
 
   const list = <>
-    <Box sx={{ px: 2.4, py: 2.2 }}>
-      <Typography variant="overline" color="text.secondary">Fundación</Typography>
-      <Typography variant="h6" sx={{ fontFamily: "Georgia,serif", lineHeight: 1.1 }}>Munay Sune</Typography>
-      <Typography variant="caption" color="text.secondary">Observatorio territorial</Typography>
-    </Box>
-    <Divider />
     <List sx={{ px: 1, py: 1.5 }}>
       {visibleNav.map((item) => {
         const active = path === item.href || (item.href !== "/observatorio" && path.startsWith(item.href));
@@ -73,8 +67,6 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
         </ListItemButton>;
       })}
     </List>
-    <Divider />
-    <Box sx={{ px: 2, py: 1.5 }}><Typography variant="caption" color="text.secondary">La información territorial se muestra con el nivel de precisión y la fuente registrados.</Typography></Box>
   </>;
 
   return <Box sx={{ minHeight: "100vh" }}>
