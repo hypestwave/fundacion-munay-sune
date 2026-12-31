@@ -36,10 +36,10 @@ export function HelpCurtain() {
   const slide = slides[index];
   return <>
     <IconButton onClick={showHelp} aria-label="Abrir recorrido de ayuda" color="primary"><HelpOutlineRounded/></IconButton>
-    <Dialog open={open} onClose={()=>setOpen(false)} fullWidth maxWidth="sm" aria-labelledby="help-carousel-title">
+    <Dialog open={open} onClose={()=>setOpen(false)} fullWidth maxWidth="md" slotProps={{paper:{sx:{minHeight:{sm:"min(650px, 90vh)"},maxHeight:"95dvh",display:"flex"}}}} aria-labelledby="help-carousel-title">
       <DialogTitle id="help-carousel-title" sx={{display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"Georgia,serif"}}>Guía del Observatorio <IconButton aria-label="Cerrar guía" onClick={()=>setOpen(false)}><CloseRounded/></IconButton></DialogTitle>
       <DialogContent sx={{pt:"8px!important"}}>
-        <Box sx={{minHeight:190,p:2.5,borderRadius:2.5,display:"flex",flexDirection:"column",justifyContent:"flex-end",color:"white",backgroundImage:`linear-gradient(0deg,rgba(16,43,34,.95),rgba(16,43,34,.22)),url('${banners[slide.image].image}')`,backgroundSize:"cover",backgroundPosition:"center"}}>
+        <Box sx={{minHeight:{xs:210,sm:"clamp(300px, 49vh, 490px)"},p:{xs:2,sm:4},borderRadius:2.5,display:"flex",flexDirection:"column",justifyContent:"flex-end",color:"white",backgroundImage:`linear-gradient(0deg,rgba(16,43,34,.95),rgba(16,43,34,.22)),url('${banners[slide.image].image}')`,backgroundSize:"cover",backgroundPosition:"center"}}>
           <Box sx={{mb:1,"& svg":{fontSize:30}}}>{slide.icon}</Box><Typography variant="h5" sx={{fontFamily:"Georgia,serif"}}>{slide.title}</Typography><Typography variant="body2" sx={{mt:.7}}>{slide.text}</Typography>
         </Box>
         <Stack spacing={.8} sx={{mt:1.5}}>{slide.tips.map(t=><Typography key={t} variant="body2" color="text.secondary">• {t}</Typography>)}</Stack>
