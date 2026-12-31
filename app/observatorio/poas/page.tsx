@@ -1,2 +1,2 @@
-import {redirect} from "next/navigation";
-export default function Page(){redirect("/observatorio")}
+import { ProjectsDashboard } from "../projects-dashboard";
+export default function Page(){return <ProjectsDashboard/>;}

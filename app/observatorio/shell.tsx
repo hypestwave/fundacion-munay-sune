@@ -20,7 +20,7 @@ import { AdminInbox } from "./admin-inbox";
 const width = 248;
 const nav = [
   { href: "/observatorio", label: "Resumen", icon: <DashboardRounded /> },
-  { href: "/observatorio/poas", label: "Proyectos y procesos", icon: <MapRounded /> },
+  { href: "/observatorio/poas", label: "Proyectos, Obras y Actividades (POA)", icon: <MapRounded /> },
   { href: "/observatorio/reportes", label: "Reportes territoriales", icon: <AssessmentRounded /> },
   { href: "/observatorio/agenda", label: "Agenda legislativa", icon: <AccountBalanceRounded /> },
   { href: "/observatorio/normas", label: "Normas y jurisprudencia", icon: <GavelRounded /> },
@@ -86,13 +86,13 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
           <Box><Typography variant="subtitle1" sx={{ fontWeight: 750, lineHeight: 1.15 }}>Fundación Munay Sune</Typography><Typography variant="caption" color="text.secondary">Observatorio</Typography></Box>
         </Box>
         <Chip size="small" label="Datos con fuente" variant="outlined" sx={{ display: { xs: "none", sm: "flex" }, borderColor: "#c8d4c7", color: "primary.dark" }} />
-        <Tooltip title="Ayuda del módulo"><Box><HelpCurtain /></Box></Tooltip>
+
         {role === "ADMIN" && email.toLowerCase()==="darioalejandrovv@gmail.com" && <AdminInbox />}
         <Tooltip title="Acceso institucional"><IconButton component={Link} href="/observatorio/acceso" aria-label="Acceso institucional"><LoginRounded /></IconButton></Tooltip>
       </Toolbar>
     </AppBar>
     <Drawer variant="permanent" sx={{ display: { xs: "none", md: "block" }, width, flexShrink: 0, "& .MuiDrawer-paper": { width, top: 68, height: "calc(100vh - 68px)", boxSizing: "border-box", borderRight: "1px solid #e6e3d9", bgcolor: "#fbfaf5" } }}>{list}</Drawer>
     <Drawer variant="temporary" open={open} onClose={() => setOpen(false)} sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { width } }}>{list}</Drawer>
-    <Box component="main" sx={{ ml: { xs: 0, md: `${width}px` }, minHeight: "calc(100vh - 68px)" }}>{children}</Box>
+    <Box component="main" sx={{ ml: { xs: 0, md: `${width}px` }, minHeight: "calc(100dvh - 68px)", position:"relative" }}>{children}<Box sx={{position:"fixed",right:20,bottom:20,zIndex:1500,bgcolor:"background.paper",borderRadius:99,boxShadow:4}}><Tooltip title="Ayuda del módulo"><Box><HelpCurtain/></Box></Tooltip></Box></Box>
   </Box>;
 }
