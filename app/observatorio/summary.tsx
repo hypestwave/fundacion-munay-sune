@@ -31,7 +31,7 @@ export function ObservatorySummary() {
   const [error,setError] = useState("");
   useEffect(()=>{const controller=new AbortController(); fetch("/api/observatorio/metrics",{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("No se pudieron cargar las métricas.");return r.json()}).then(setData).catch(e=>{if(e.name!=="AbortError")setError(e.message)});return()=>controller.abort()},[]);
   return <Box className="app-content" sx={{p:{xs:2,md:3},minHeight:"calc(100dvh - 68px)",bgcolor:"#f4f1e8"}}>
-    <PageHero eyebrow="Resumen del Observatorio" title="Territorio y consulta previa" description="Explora registros, reportes y fuentes sobre la consulta previa libre e informada de los pueblos indígenas." image="/assets/observatorio-banners/territorio-01.webp"/>
+    <PageHero eyebrow="Resumen del Observatorio" title="Territorio y consulta previa" description="Consulta mapas, reportes y fuentes jurídicas para dar seguimiento al derecho a la consulta previa libre e informada de los pueblos indígenas." image="/assets/observatorio-banners/territorio-01.webp"/>
     {error&&<Alert severity="error">{error}</Alert>}
     <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr 1fr",lg:"repeat(3,1fr)"},gap:1.5,mb:2.5}}>{[["POAs",data?.totals.poas],["Vínculos POA–comunidad",data?.totals.relationships],["Comunidades relacionadas",data?.totals.communities]].map(([label,value])=><Card key={label} variant="outlined"><CardContent><Typography variant="body2" color="text.secondary">{label}</Typography><Typography variant="h4" color="primary.main">{typeof value==="number"?number(value):"…"}</Typography></CardContent></Card>)}</Box>
     <Typography variant="h5" sx={{mb:1.5}}>Explorar el Observatorio</Typography>
