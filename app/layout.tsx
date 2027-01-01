@@ -5,8 +5,8 @@ import { AnalyticsConsent } from "./observatorio/analytics-consent";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Fundación Munay Sune | Observatorio",
-  description: "Observatorio de proyectos, obras y actividades vinculados con la consulta previa y los derechos de los pueblos étnicos.",
+  title: "Fundación Munay Sune | Observatorio en DD. HH.",
+  description: "El Observatorio en DD. HH. Munay Sune reúne indicadores y fuentes para seguir el derecho a la consulta previa, libre e informada de los pueblos indígenas y documentar afectaciones y jurisprudencia.",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="es"><body><AppRouterCacheProvider><ObservatoryProviders>{children}<AnalyticsConsent /></ObservatoryProviders></AppRouterCacheProvider></body></html>;

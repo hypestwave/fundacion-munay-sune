@@ -29,7 +29,7 @@ export function MetricsPanel() {
   const bars = (items: Item[] = []) => ({ labels: items.map((item) => item.label), datasets: [{ data: items.map((item) => item.value), backgroundColor: items.map((_, index) => palette[index % palette.length]), borderRadius: 5, barThickness: 18 }] });
   const stages = (metrics?.stages || []).slice(0, 7);
   return <>
-    <Tooltip title="Ver indicadores actualizados desde los registros POA"><IconButton onClick={() => setOpen(true)} aria-label="Abrir indicadores del observatorio" color="primary"><InsightsRounded/></IconButton></Tooltip>
+    <Tooltip title="Ver indicadores actualizados desde los registros POA"><IconButton onClick={() => setOpen(true)} aria-label="Abrir indicadores del Observatorio en DD. HH." color="primary"><InsightsRounded/></IconButton></Tooltip>
     <Drawer anchor="bottom" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { sx: { height: { xs: "88vh", md: "76vh" }, borderRadius: "18px 18px 0 0", px: { xs: 1.5, md: 3 }, pb: 2, overflowY: "auto" } } }}>
       <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", py: 1.4 }}><Box><Typography variant="overline" color="primary.main">Indicadores vivos</Typography><Typography variant="h5" sx={{ fontFamily: "Georgia,serif" }}>Lectura de los POAs</Typography></Box><Tooltip title="Cerrar indicadores"><IconButton onClick={() => setOpen(false)} aria-label="Cerrar indicadores"><CloseRounded/></IconButton></Tooltip></Stack>
       {loading && <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 3 }}><CircularProgress size={20}/><Typography variant="body2">Calculando desde la base de POAs…</Typography></Stack>}

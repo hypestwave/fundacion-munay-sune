@@ -17,11 +17,11 @@ export function FoundationHeader({section,leading,children}:{section:string;lead
           <Typography sx={{fontSize:12,color:"#526a5c",lineHeight:1.3}}>{section}</Typography></Box>
       </Box>
       <Box component="nav" aria-label="Navegación principal" sx={{display:{xs:"none",md:"flex"},alignItems:"center",gap:.15,whiteSpace:"nowrap"}}>
-        {[["Observatorio DDHH","/observatorio"],["Atlas Mineroenergético","/estudios/minero-energeticos"]].map(([label,href])=><Button key={href} component={Link} href={href} size="small" sx={{px:.8,fontSize:12,color:"#214a3d"}}>{label}</Button>)}
+        {[["Observatorio en DD. HH.","/observatorio"],["Atlas Mineroenergético","/estudios/minero-energeticos"]].map(([label,href])=><Button key={href} component={Link} href={href} size="small" sx={{px:.8,fontSize:12,color:"#214a3d"}}>{label}</Button>)}
       </Box>
       <Button size="small" aria-label="Explorar módulos" aria-haspopup="menu" aria-expanded={!!anchor} onClick={e=>setAnchor(e.currentTarget)} startIcon={<ExploreOutlined/>} sx={{display:{xs:"inline-flex",md:"none"},minWidth:0,whiteSpace:"nowrap", "& .MuiButton-startIcon":{mr:{xs:0,sm:1},ml:0}}}><Box component="span">Explorar</Box></Button>
       <Menu anchorEl={anchor} open={!!anchor} onClose={()=>setAnchor(null)}>
-        <MenuItem component={Link} href="/observatorio" onClick={()=>setAnchor(null)}>Observatorio DDHH</MenuItem>
+        <MenuItem component={Link} href="/observatorio" onClick={()=>setAnchor(null)}>Observatorio en DD. HH.</MenuItem>
         <MenuItem component={Link} href="/estudios/minero-energeticos" onClick={()=>setAnchor(null)}>Atlas Mineroenergético</MenuItem>
         <Divider/>
         {[["Inicio","/index.html"],["Fundación","/fundacion.html"],["Enfoque","/enfoque.html"],["Líneas de trabajo","/lineas.html"],["Proyectos","/proyectos.html"]].map(([label,href])=><MenuItem key={href} component={Link} href={href} onClick={()=>setAnchor(null)}>{label}</MenuItem>)}

@@ -23,7 +23,7 @@ const width = 248;
 const nav = [
   { href: "/observatorio", label: "Resumen", icon: <DashboardRounded /> },
   { href: "/observatorio/poas", label: "Proyectos, Obras y Actividades (POA)", icon: <MapRounded /> },
-  { href: "/observatorio/reportes", label: "Reportes territoriales", icon: <AssessmentRounded /> },
+  { href: "/observatorio/reportes", label: "Reportes y novedades", icon: <AssessmentRounded /> },
   { href: "/observatorio/agenda", label: "Agenda legislativa", icon: <AccountBalanceRounded /> },
   { href: "/observatorio/normas", label: "Normas y jurisprudencia", icon: <GavelRounded /> },
   { href: "/observatorio/publicaciones", label: "Boletines y biblioteca", icon: <LibraryBooksRounded /> },
@@ -66,7 +66,7 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
   </>;
 
   return <Box sx={{ minHeight: "100vh" }}>
-    <FoundationHeader section="Observatorio DDHH" leading={<IconButton onClick={() => setOpen(true)} sx={{ display: { md: "none" } }} aria-label="Abrir menú"><MenuRounded /></IconButton>}>
+    <FoundationHeader section="Observatorio en DD. HH." leading={<IconButton onClick={() => setOpen(true)} sx={{ display: { md: "none" } }} aria-label="Abrir menú"><MenuRounded /></IconButton>}>
         <Chip size="small" label="Datos con fuente" variant="outlined" sx={{ display: { xs: "none", sm: "flex" }, borderColor: "#c8d4c7", color: "primary.dark" }} />
 
         {role === "ADMIN" && email.toLowerCase()==="darioalejandrovv@gmail.com" && <AdminInbox />}

@@ -1,12 +1,12 @@
 .app {
-  --bg:#101b17; --panel:#182820; --raised:#20342a; --border:#354b3d;
-  --text:#f5f3e9; --muted:#b0bfb0; --hover:#30483a; --shadow:0 12px 34px #07120e66;
+  --bg:#14221b; --panel:#1d2d23; --raised:#28392d; --border:#405342;
+  --text:#f3f1e8; --muted:#b5bead; --hover:#314334; --shadow:0 12px 34px #07120e66;
   position:fixed; inset:0; width:100%; height:100dvh; display:flex; flex-direction:column;
   background:var(--bg); color:var(--text); font-family:Inter,Arial,sans-serif;
   overflow:hidden; color-scheme:dark; z-index:1; font-size:14px;
 }
 .app[data-theme="light"] {
-  --bg:#f4f2e9; --panel:#fffefa; --raised:#f1f2e8; --border:#d5ddcf;
+  --bg:#f4f2e9; --panel:#fffefa; --raised:#e9ecdf; --border:#d5ddcf;
   --text:#214a3d; --muted:#526a5c; --hover:#e5ede2; --shadow:0 12px 34px #214a3d22;
   color-scheme:light;
 }

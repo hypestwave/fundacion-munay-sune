@@ -14,7 +14,7 @@ export function MonitoringPanel(){
   const latest=data?.latest;
   return <Card variant="outlined" sx={{mt:3,borderRadius:3}}><CardContent>
     <Typography variant="h5">Seguimiento de actualización</Typography>
-    <Typography variant="body2" color="text.secondary">Cobertura de fuentes, cortes diarios y reportes mensuales del Observatorio.</Typography>
+    <Typography variant="body2" color="text.secondary">Cobertura de fuentes, cortes diarios y reportes mensuales del Observatorio en DD. HH.</Typography>
     {error&&<Alert severity="error">{error}</Alert>}
     {data&&!latest&&<Alert severity="info" sx={{mt:1}}>Aún no hay cortes diarios registrados.</Alert>}
     {latest&&<><Stack direction="row" spacing={1} useFlexGap sx={{mt:1.5,flexWrap:"wrap"}}><Chip label={`Corte ${latest.date}`} color="primary"/><Chip variant="outlined" label={`${fmt(latest.metrics.pendingNormalization)} registros por normalizar`}/><Chip variant="outlined" label={`${fmt(latest.metrics.documents)} documentos archivados`}/></Stack>
