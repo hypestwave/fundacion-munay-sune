@@ -1,2 +1,3 @@
 import { EnergyStudy } from "../study";
-export default function Page(){return <EnergyStudy/>}
+import { SiteBuildFooter } from "../../../site-build-footer";
+export default function Page(){return <><EnergyStudy/><SiteBuildFooter withSidebar={false}/></>}

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, IconButton, Tooltip, Chip } from "@mui/material";
 import { FoundationHeader } from "../foundation-header";
+import { SiteBuildFooter } from "../site-build-footer";
 import DashboardRounded from "@mui/icons-material/DashboardRounded";
 import MapRounded from "@mui/icons-material/MapRounded";
 import GavelRounded from "@mui/icons-material/GavelRounded";
@@ -75,6 +76,7 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
     <Drawer variant="permanent" sx={{ display: { xs: "none", md: "block" }, width, flexShrink: 0, "& .MuiDrawer-paper": { width, top: 85, height: "calc(125vh - 85px)", boxSizing: "border-box", borderRight: "1px solid #e6e3d9", bgcolor: "#fbfaf5" } }}>{list}</Drawer>
     <Drawer variant="temporary" open={open} onClose={() => setOpen(false)} sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { width } }}>{list}</Drawer>
     <Box component="main" sx={{ ml: { xs: 0, md: `${width}px` }, minHeight: "calc(125dvh - 85px)", position:"relative" }}>{children}<Box sx={{position:"fixed",right:20,bottom:20,zIndex:1500,bgcolor:"background.paper",borderRadius:99,boxShadow:4}}><Tooltip title="Ayuda del módulo"><Box><HelpCurtain/></Box></Tooltip></Box></Box>
+    <SiteBuildFooter/>
     </Box>
   </Box>;
 }

@@ -13,5 +13,9 @@ for(const page of pages){
     <nav aria-label="Navegación principal"><ul class="nav-links" id="nav-links">${links.map(([label,href])=>`<li><a href="${href}"${href==="/"+page?' aria-current="page"':""}>${label}</a></li>`).join("")}</ul></nav>
   </div></header>`;
   const styled=html.includes("/assets/foundation-header.css")?html:html.replace("</head>",'<link rel="stylesheet" href="/assets/foundation-header.css"></head>');
-  await writeFile(path,styled.replace(/<header\b[^>]*class="site-header"[\s\S]*?<\/header>/,header));
+  let updated=styled.replace(/<header\b[^>]*class="site-header"[\s\S]*?<\/header>/,header);
+  if(!updated.includes("data-build-version")){
+    updated=updated.replace(/<p class="attribution">([^<]*)<\/p>/,'<p class="attribution">$1</p><p class="deployment-meta"><span data-build-version>v1.0.0 · build</span> · <a data-deployment-url href="https://fundacion-munay-sune.vercel.app" target="_blank" rel="noreferrer">Despliegue Vercel ↗</a></p>');
+  }
+  await writeFile(path,updated);
 }
