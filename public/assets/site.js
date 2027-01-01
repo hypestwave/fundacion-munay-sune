@@ -7,8 +7,7 @@
       document.getElementById('year').textContent = new Date().getFullYear();
       fetch('/api/deploy-info').then(response => response.ok ? response.json() : null).then(info => {
         if (!info) return;
-        document.querySelectorAll('[data-build-version]').forEach(node => { node.textContent = 'v' + info.version + ' · ' + info.commit; });
-        document.querySelectorAll('[data-deployment-url]').forEach(node => { node.href = info.deploymentUrl; node.textContent = 'Despliegue Vercel ↗'; });
+        document.querySelectorAll('[data-build-version]').forEach(node => { node.textContent = 'v' + info.version; });
       }).catch(() => {});
 
       const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 24);

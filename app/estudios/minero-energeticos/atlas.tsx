@@ -70,7 +70,7 @@ export function EnergyAtlas(){
   const [showNetwork,setShowNetwork]=useState(true);
   const [showFlow,setShowFlow]=useState(true);
   const [networkError,setNetworkError]=useState("");
-  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.1.0",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
+  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.0",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
   const inflight=useRef(new Set<string>());
   const latestRef=useRef("");
   useEffect(()=>{try{setDark(localStorage.getItem("energy-atlas-theme")!=="light")}catch{}},[]);
@@ -247,7 +247,7 @@ export function EnergyAtlas(){
         </div>
         <div className={styles.legend}>
           {kinds.filter(k=>k!=="otra").map(k=><button key={k} onClick={()=>toggle(k)} className={!visible.has(k)?styles.dimmed:""}><Illustration kind={k} size={20}/><i style={{background:kindColors[k]}}/>{kindLabels[k]}</button>)}
-          <span className={styles.credit}>Datos XM · © OpenStreetMap · v{buildInfo.version} · {buildInfo.commit} · <a href={buildInfo.deploymentUrl} target="_blank" rel="noreferrer">Despliegue Vercel ↗</a></span>
+          <span className={styles.credit}>© {new Date().getFullYear()} Fundación Munay Sune · v{buildInfo.version} · Datos XM · © OpenStreetMap</span>
         </div>
       </section>
       {!day&&latest&&<div className={styles.loadingPill}>Cargando corte seleccionado…</div>}
