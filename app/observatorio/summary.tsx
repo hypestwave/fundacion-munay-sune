@@ -29,7 +29,7 @@ const number = (n:number) => n.toLocaleString("es-CO");
 export function ObservatorySummary() {
   const [data,setData] = useState<Metrics|null>(null);
   const [error,setError] = useState("");
-  useEffect(()=>{const controller=new AbortController(); fetch("/api/observatorio/metrics",{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("No se pudieron cargar las métricas.");return r.json()}).then(setData).catch(e=>{if(e.name!=="AbortError")setError(e.message)});return()=>controller.abort()},[]);
+  useEffect(()=>{const controller=new AbortController(); fetch("/api/observatorio/metrics",{signal:controller.signal,cache:"no-store"}).then(async r=>{const body=await r.json();if(!r.ok)throw Error(body.error||"No se pudieron cargar las métricas.");return body}).then(setData).catch(e=>{if(e.name!=="AbortError")setError(e.message)});return()=>controller.abort()},[]);
   return <Box className="app-content" sx={{p:{xs:2,md:3},minHeight:"calc(100dvh - 68px)",bgcolor:"#f4f1e8"}}>
     <PageHero eyebrow="Resumen del Observatorio" title="Territorio y consulta previa" description="Consulta mapas, reportes y fuentes jurídicas para dar seguimiento al derecho a la consulta previa libre e informada de los pueblos indígenas." image="/assets/observatorio-banners/territorio-01.webp"/>
     {error&&<Alert severity="error">{error}</Alert>}

@@ -10,5 +10,5 @@ export async function GET(req:NextRequest){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<earliest||date>latest)
       return NextResponse.json({error:"Selecciona una fecha dentro de los siete días disponibles."},{status:400});
     return NextResponse.json({latest,day:await getAtlasDay(date)});
-  }catch{return NextResponse.json({error:"No fue posible consultar las series de XM."},{status:503});}
+  }catch(error){const code=error instanceof Error?error.message:"ATLAS_SOURCE_ERROR";return NextResponse.json({error:code==="DATABASE_URL_MISSING"||code==="MYSQL_SSL_CA_REQUIRED"?"El Atlas requiere la conexión segura a MySQL.":"No fue posible consultar las series de XM."},{status:503});}
 }

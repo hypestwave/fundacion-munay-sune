@@ -5,10 +5,16 @@ La vista `/estudios/minero-energeticos` es independiente del Observatorio de Con
 ## Fuentes y actualización
 
 - [SIMEM](https://www.simem.co/) suministra generación por planta (`055A4D`), precio nacional (`EC6945`), demanda real por comercializador (`14fabb`) y eventos de energía no atendida (`3C77AF`). Se prioriza TX2 sobre TX1 cuando ambas versiones identifican el mismo registro.
-- La [API de XM](https://github.com/EquipoAnaliticaXM/API_XM) aporta el catálogo de recursos, capacidad, volumen útil y caudales. También sirve de respaldo para generación, precio y eventos agregados cuando SIMEM no responde.
+- La [API de XM](https://github.com/EquipoAnaliticaXM/API_XM) aporta el catálogo de recursos, capacidad, volumen útil, caudales, importaciones y exportaciones por enlace, factor horario de emisión del sistema y consumo de combustible térmico cuando XM publica esos registros. También sirve de respaldo para generación, precio y eventos agregados cuando SIMEM no responde.
 - El servidor consulta el último corte disponible con caché de 30 minutos y conserva cada día consultado durante una hora. El respaldo local `src/data/energy-atlas-reference.json` corresponde al 27 de diciembre de 2026 y se identifica como respaldo si se utiliza. No sustituye una serie histórica completa.
 - La ausencia de demanda se presenta como «Sin dato». La demanda comercial no incluye pérdidas y no tiene por qué coincidir con la generación. Los embalses y los eventos se reportan a escala diaria.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) aporta la cartografía y las referencias de ubicación incluidas en `src/data/energy-locations.json`. Las ubicaciones aproximadas se identifican en la ficha. Las plantas sin posición cuentan en los totales. La cobertura cartográfica actual es parcial.
+
+## Series publicadas en el Atlas
+
+La vista expone generación horaria por planta y tipo, demanda, precio de bolsa, transferencias de importación y exportación por enlace, factor de emisión de CO₂ equivalente y consumo horario de combustible térmico. Agrega indicadores diarios de embalses, aportes de ríos y energía no atendida. Los datos no disponibles se conservan como valores ausentes.
+
+La API puede publicar series o clasificaciones adicionales a medida que XM y SIMEM las habiliten. Biomasa, biogás, geotermia, energía marina, hidrógeno, almacenamiento, nuclear y combustibles se describen en el catálogo técnico, pero el Atlas no les asigna una curva medida hasta incorporar un conjunto de datos verificable.
 
 ## Flujo de carga DC
 

@@ -1,0 +1,20 @@
+.site-header,.site-header.scrolled {
+  position:fixed;inset:0 0 auto;z-index:1201;color:#214a3d;background:#fffefa;
+  border-bottom:1px solid #dce3d7;box-shadow:none;backdrop-filter:none;
+}
+.site-header .nav-wrap {width:100%;height:68px;min-height:68px;padding:0 clamp(12px,2vw,24px);gap:12px;justify-content:initial}
+.site-header .brand {gap:10px;margin-right:auto;color:inherit;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.site-header .brand-mark {width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:#e5ede2}
+.site-header .brand-mark svg {width:30px;height:30px}
+.site-header .brand-copy {display:grid;line-height:1.2}
+.site-header .brand-name {font-family:inherit;font-size:16px;font-weight:750;letter-spacing:0}
+.site-header .brand-tag {margin-top:2px;font-size:12px;letter-spacing:0;text-transform:none;opacity:1;color:#526a5c}
+.site-header .menu-toggle {display:flex;align-items:center;gap:6px;width:auto;height:auto;padding:8px 12px;border-radius:8px;font:650 14px Inter,"Segoe UI",Arial,sans-serif}
+.site-header .menu-toggle span {display:inline;background:none;height:auto;margin:0}
+.site-header nav {position:absolute;top:68px;right:12px}
+.site-header .nav-links {display:none;flex-direction:column;align-items:stretch;gap:0;position:static;width:245px;padding:6px;background:#fffefa;color:#214a3d;border:1px solid #dce3d7;border-radius:12px;box-shadow:0 8px 24px #183c3226}
+.site-header.menu-open .nav-links {display:flex}
+.site-header .nav-links li {border:0}
+.site-header .nav-links a {display:block;padding:9px 12px;font:600 14px Inter,"Segoe UI",Arial,sans-serif;border-radius:7px}
+.site-header .nav-links a:hover {background:#e5ede2;opacity:1}
+@media(max-width:480px){.site-header .brand-name{font-size:14px}.site-header .brand-tag{font-size:10px}.site-header .nav-wrap{gap:6px}}

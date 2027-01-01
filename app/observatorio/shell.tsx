@@ -65,7 +65,7 @@ export function ObservatoryShell({ children }: { children: React.ReactNode }) {
   </>;
 
   return <Box sx={{ minHeight: "100vh" }}>
-    <FoundationHeader section="Observatorio territorial" leading={<IconButton onClick={() => setOpen(true)} sx={{ display: { md: "none" } }} aria-label="Abrir menú"><MenuRounded /></IconButton>}>
+    <FoundationHeader section="Observatorio DDHH" leading={<IconButton onClick={() => setOpen(true)} sx={{ display: { md: "none" } }} aria-label="Abrir menú"><MenuRounded /></IconButton>}>
         <Chip size="small" label="Datos con fuente" variant="outlined" sx={{ display: { xs: "none", sm: "flex" }, borderColor: "#c8d4c7", color: "primary.dark" }} />
 
         {role === "ADMIN" && email.toLowerCase()==="darioalejandrovv@gmail.com" && <AdminInbox />}

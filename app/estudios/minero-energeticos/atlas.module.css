@@ -80,7 +80,7 @@
 .spark {display:block;width:100%;height:100%;overflow:visible}
 .emptyChart {font-size:11px;color:var(--muted);display:grid;place-items:center;height:100%}
 .dock {bottom:12px;left:12px;right:12px;overflow:hidden;background:var(--panel);z-index:700}
-.metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--border)}
+.metrics {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--border)}
 .metrics button {position:relative;min-height:84px;text-align:left;padding:11px 15px;background:transparent;border:0;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;overflow:hidden}
 .metrics button:last-child {border-right:0}
 .metrics button:hover,.metrics .metricActive {background:var(--hover)}
@@ -117,6 +117,7 @@
   .tools {gap:2px}
   .tools button {padding:6px}
   .tools button span {display:none}
+  .metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
   .metrics button {padding:8px;min-height:70px}
   .metrics strong {font-size:14px}
   .miniSpark {display:none}
@@ -130,7 +131,7 @@
   .headline h1 {font-size:14px}
   .muted {font-size:10px}
   .dock {bottom:6px;left:6px;right:6px}
-  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
   .metrics button {min-height:51px;padding:5px 8px;gap:1px}
   .metricLabel,.metrics small {font-size:10px}
   .metrics strong {font-size:13px}

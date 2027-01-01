@@ -14,6 +14,8 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import RemoveRounded from "@mui/icons-material/RemoveRounded";
 import MyLocationRounded from "@mui/icons-material/MyLocationRounded";
 import BoltRounded from "@mui/icons-material/BoltRounded";
+import PublicRounded from "@mui/icons-material/PublicRounded";
+import Co2Rounded from "@mui/icons-material/Co2Rounded";
 import { FoundationHeader } from "../../foundation-header";
 import { SourceExplorer } from "./source-explorer";
 import type { AtlasDay, AtlasPlant } from "@/src/lib/energy-atlas";
@@ -44,7 +46,7 @@ function Spark({values,active,color="#c4c9ce",area=false}:{values:(number|null)[
     {point&&<><line x1={point.x} x2={point.x} y1="4" y2="82" stroke={color} opacity=".5"/><circle cx={point.x} cy={point.y} r="3.5" fill={color}/></>}
   </svg>;
 }
-type Panel="search"|"layers"|"sources"|"resources"|"generation"|"price"|"reservoir"|"cuts"|"plant"|null;
+type Panel="search"|"layers"|"sources"|"resources"|"generation"|"price"|"reservoir"|"cuts"|"plant"|"imports"|"exports"|null;
 
 export function EnergyAtlas(){
   const [latest,setLatest]=useState("");
@@ -111,6 +113,12 @@ export function EnergyAtlas(){
   const leader=kinds.filter(k=>k!=="otra").sort((a,b)=>mix[b]-mix[a])[0];
   const top=day?.plants.filter(p=>p.hours[hour]!=null).sort((a,b)=>(b.hours[hour]||0)-(a.hours[hour]||0))[0];
   const cutTotal=day?.cuts.length?day.cuts.reduce((n,c)=>n+c.mwh,0):null;
+  const interchangeTotal=(key:"imports"|"exports")=>{const vals=day?.interchanges?.flatMap(i=>i[key]).map((v,i)=>v==null?null:v).filter((v):v is number=>v!=null)||[];return vals.length?vals.reduce((a,b)=>a+b,0):null};
+  const atHour=(key:"imports"|"exports",h:number)=>{const values=day?.interchanges?.map(item=>item[key][h]).filter((v):v is number=>v!=null)||[];return values.length?values.reduce((a,b)=>a+b,0):null};
+  const imports=atHour("imports",hour),exports=atHour("exports",hour);
+  const linkSeries=(key:"imports"|"exports")=>Array.from({length:24},(_,h)=>atHour(key,h));
+  const emission=day?.emissionFactor[hour]??null;
+  const fuel=day?.fuelConsumption.reduce((a,r)=>a+(r.values[hour]||0),0)||0;
   const mapped=useMemo(()=>day?.plants.filter(p=>p.location&&visible.has(p.kind)&&(approx||!p.location.approximate))||[],[day,visible,approx]);
   const matches=useMemo(()=>{const q=search.trim().toLowerCase();return (day?.plants||[]).filter(p=>(p.name+" "+p.code).toLowerCase().includes(q)).sort((a,b)=>(b.hours[hour]??-1)-(a.hours[hour]??-1)).slice(0,60)},[day,search,hour]);
   const open=(p:Panel)=>{setPanel(old=>old===p?null:p);setChartHour(null);setPlaying(false);if(p!=="plant")setSelected(null)};
@@ -122,10 +130,12 @@ export function EnergyAtlas(){
     {id:"generation" as const,label:"Generación",value:total==null?"Sin dato":num(total/1000)+" GW",sub:total?kindLabels[leader]+" · "+num(mix[leader]/total*100,0)+"%":"Sin dato",values:totals},
     {id:"price" as const,label:"Precio",value:day?.price[hour]==null?"Sin dato":num(day.price[hour])+" COP/kWh",sub:"Precio de bolsa",values:day?.price||[]},
     {id:"reservoir" as const,label:"Embalses",value:day?.reservoirPct==null?"Sin dato":num(day.reservoirPct)+"%",sub:"Volumen útil diario",values:[]},
-    {id:"cuts" as const,label:"Energía no atendida",value:cutTotal==null?"Sin dato":num(cutTotal)+" MWh",sub:day?.cuts.length?day.cuts.length+" registros por subárea":"Sin dato diario",values:[]}
+    {id:"cuts" as const,label:"Energía no atendida",value:cutTotal==null?"Sin dato":num(cutTotal)+" MWh",sub:day?.cuts.length?day.cuts.length+" eventos":"Sin dato diario",values:[]},
+    {id:"imports" as const,label:"Importación",value:interchangeTotal("imports")==null?"Sin dato":num(imports)+" MW",sub:"Hora seleccionada · enlaces",values:[]},
+    {id:"exports" as const,label:"Exportación",value:interchangeTotal("exports")==null?"Sin dato":num(exports)+" MW",sub:"Hora seleccionada · enlaces",values:[]}
   ];
   return <div className={styles.app} data-theme={dark?"dark":"light"}>
-    <FoundationHeader section="Atlas minero-energético">
+    <FoundationHeader section="Atlas Mineroenergético">
       <nav className={styles.tools} aria-label="Herramientas del atlas">
         <button onClick={()=>open("search")} aria-expanded={panel==="search"}><SearchRounded/> <span>Buscar</span></button>
         <button onClick={()=>open("layers")} aria-expanded={panel==="layers"}><TuneRounded/> <span>Capas</span></button>
@@ -141,7 +151,7 @@ export function EnergyAtlas(){
       <section className={styles.headline} aria-live="polite">
         <div className={styles.muted}>{date?dateLabel(date)+" · "+time(hour):"Consultando último corte"} · Bogotá</div>
         <h1>{day?generationHeadline:loading?"Cargando series históricas…":error||"Sin datos disponibles"}</h1>
-        <div className={styles.muted}>{top?"Mayor generación registrada: "+top.name+" · "+num(top.hours[hour],0)+" MW":"Los datos publicados pueden cambiar."}</div>
+        <div className={styles.muted}>{top?"Mayor generación registrada: "+top.name+" · "+num(top.hours[hour],0)+" MW":"Los datos publicados pueden cambiar."}{emission!=null?" · Factor de emisión "+num(emission,0)+" gCO₂e/kWh":""}</div>
       </section>
       <div className={styles.mapControls}>
         <button onClick={()=>setZoom(v=>v+1)} aria-label="Acercar"><AddRounded/></button>
@@ -149,7 +159,7 @@ export function EnergyAtlas(){
         <button onClick={()=>{setReset(v=>v+1);setSelected(null);setPanel(null)}} aria-label="Centrar Colombia"><MyLocationRounded/></button>
       </div>
       {panel&&<aside className={styles.panel} role="dialog" aria-label="Detalle del atlas">
-        <div className={styles.panelHead}><strong>{{search:"Buscar plantas",layers:"Capas del mapa",sources:"Datos y metodología",resources:"Fuentes energéticas",generation:"Generación por hora",price:"Precio de bolsa",reservoir:"Embalses y ríos",cuts:"Energía no atendida",plant:"Ficha de planta"}[panel]}</strong>
+        <div className={styles.panelHead}><strong>{{search:"Buscar plantas",layers:"Capas del mapa",sources:"Datos y metodología",resources:"Fuentes energéticas",generation:"Generación por hora",price:"Precio de bolsa",reservoir:"Embalses y ríos",cuts:"Energía no atendida",plant:"Ficha de planta",imports:"Importaciones por enlace",exports:"Exportaciones por enlace"}[panel]}</strong>
           <button onClick={()=>{setPanel(null);setSelected(null)}} aria-label="Cerrar panel"><CloseRounded/></button></div>
         {panel==="search"&&<><input className={styles.search} autoFocus placeholder="Nombre o código de planta" value={search} onChange={e=>setSearch(e.target.value)}/>
           {matches.map(p=><button className={styles.result} key={p.code} onClick={()=>choose(p)}><Illustration kind={p.kind}/><span>{p.name}<small>{p.code} · {p.location?"Con ubicación":"Sin ubicación"}</small></span></button>)}
@@ -173,9 +183,12 @@ export function EnergyAtlas(){
           <p>El flujo DC es una estimación sin validación con mediciones. Las líneas sin trazado se dibujan rectas y discontinuas.</p>
         </>}
         {panel==="sources"&&<>
-          <p>Atlas independiente de Fundación Munay Sune. Datos históricos, hora de Bogotá. Cada hora representa el intervalo que comienza en ella.</p>
+          <p>Atlas Mineroenergético de Fundación Munay Sune. Datos históricos, hora de Bogotá. Cada hora representa el intervalo que comienza en ella.</p>
           <p>La generación se expresa como potencia media horaria a partir de kWh. La demanda real procede de SIMEM. Los valores ausentes se muestran como «Sin dato».</p>
           {day&&<p>Origen del corte · Generación {day.provenance.generation} · Precio {day.provenance.price} · Demanda {day.provenance.demand} · Energía no atendida {day.provenance.cuts}.</p>}
+          {day&&<p>Series técnicas de XM · factor de emisiones de la matriz en gCO₂e/kWh · consumo térmico en MBTU · intercambios horarios en kWh por enlace, convertidos a potencia media para comparación.</p>}
+          {day?.interchanges?.map(e=><div className={styles.detailRow} key={e.link}><span>{e.link}<small>Importación {num(e.imports[hour])} MW · Exportación {num(e.exports[hour])} MW</small></span><PublicRounded fontSize="small"/></div>)}
+          {day?.fuelConsumption.map(f=><div className={styles.detailRow} key={f.code}><span>{f.fuel}<small>{f.code} · combustible registrado</small></span><b>{num(f.values[hour])} MBTU</b></div>)}
           <p>Los puntos provienen de referencias cartográficas de OpenStreetMap. Algunos representan embalses próximos a la central y se identifican como aproximados. Las plantas sin ubicación cuentan en los totales.</p>
           <p>El volumen útil y la energía no atendida son datos diarios. Los datos pueden revisarse en origen. El precio de bolsa corresponde al mercado mayorista.</p>
           <p>El flujo DC opcional resuelve los ángulos nodales con reactancias en la base indicada. El nodo de referencia absorbe el desbalance. No modela pérdidas ni intercambios externos. La dirección se omite por debajo de 100 MW.</p>
@@ -193,14 +206,16 @@ export function EnergyAtlas(){
           <Spark values={selected.hours} active={hour} color={kindColors[selected.kind]} area/>
           <p>{selected.location?(selected.location.approximate?"Ubicación aproximada · ":"Referencia cartográfica · ")+selected.location.label:"Sin ubicación cartográfica verificada."}</p>
         </>}
-        {(panel==="generation"||panel==="price")&&day&&<>
-          <p>{panel==="generation"?"Potencia media horaria · MW":"Precio mayorista · COP/kWh"}</p>
+        {(panel==="generation"||panel==="price"||panel==="imports"||panel==="exports")&&day&&<>
+          <p>{{generation:"Potencia media horaria · MW",price:"Precio mayorista · COP/kWh",imports:"Importación horaria por enlace · MW",exports:"Exportación horaria por enlace · MW"}[panel]}</p>
           <div className={styles.chartInteractive} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();setChartHour(Math.max(0,Math.min(23,Math.round((e.clientX-r.left)/r.width*23))))}} onPointerLeave={()=>setChartHour(null)}>
-            <Spark values={panel==="generation"?totals:day.price} active={chartHour??hour} color={panel==="generation"?"#59a785":"#d4d6d8"} area={panel==="generation"}/>
+            <Spark values={panel==="generation"?totals:panel==="price"?day.price:linkSeries(panel)} active={chartHour??hour} color={panel==="generation"?"#82b69a":panel==="imports"?"#d39b59":panel==="exports"?"#85b3a4":"#d4d6d8"} area={panel==="generation"}/>
           </div>
-          <p>{time(chartHour??hour)} · <b>{num((panel==="generation"?totals:day.price)[chartHour??hour])}</b></p>
+          <p>{time(chartHour??hour)} · <b>{panel==="generation"?num(totals[chartHour??hour]):panel==="price"?num(day.price[chartHour??hour]):num(atHour(panel,chartHour??hour))}</b> {panel==="price"?"COP/kWh":"MW"}</p>
+          {(panel==="imports"||panel==="exports")&&day.interchanges?.map(item=><div className={styles.detailRow} key={item.link}><span>{item.link}</span><b>{num(item[panel][chartHour??hour])} MW</b></div>)}
           {panel==="generation"&&<div className={styles.detailRow}><span>Demanda real SIN</span><b>{day.demand[chartHour??hour]==null?"Sin dato":num(day.demand[chartHour??hour])+" MW"}</b></div>}
-          {panel==="generation"?kinds.map(k=><div className={styles.detailRow} key={k}><span><i style={{background:kindColors[k]}}/> {kindLabels[k]}</span><b>{num(day.plants.some(p=>p.kind===k&&p.hours[chartHour??hour]!=null)?day.plants.reduce((n,p)=>n+(p.kind===k?(p.hours[chartHour??hour]??0):0),0):null,0)} MW</b></div>):<p>El precio de bolsa es mayorista y difiere de la tarifa final del hogar.</p>}
+          {panel==="generation"&&<><div className={styles.detailRow}><span><Co2Rounded/> Factor de emisiones</span><b>{num(day.emissionFactor[chartHour??hour])} gCO₂e/kWh</b></div><div className={styles.detailRow}><span>Consumo térmico registrado</span><b>{num(day.fuelConsumption.reduce((a,r)=>a+(r.values[chartHour??hour]||0),0))} MBTU</b></div>{kinds.map(k=><div className={styles.detailRow} key={k}><span><i style={{background:kindColors[k]}}/> {kindLabels[k]}</span><b>{num(day.plants.some(p=>p.kind===k&&p.hours[chartHour??hour]!=null)?day.plants.reduce((n,p)=>n+(p.kind===k?(p.hours[chartHour??hour]??0):0),0):null,0)} MW</b></div>)}</>}
+          {panel==="price"&&<p>El precio de bolsa es mayorista y difiere de la tarifa final del hogar.</p>}
         </>}
         {panel==="reservoir"&&day&&<>
           <p>Volumen útil del sistema · {dateLabel(date,true)} · {num(day.reservoirPct)}%</p>
@@ -208,6 +223,7 @@ export function EnergyAtlas(){
           <h3>Caudales de ríos</h3>
           {day.rivers.map(r=><div className={styles.detailRow} key={r.name}><span>{r.name}<small>Media histórica {num(r.historical)} m³/s</small></span><b>{num(r.flow)} m³/s</b></div>)}
         </>}
+        {(panel==="imports"||panel==="exports")&&<p>XM publica energía transferida por enlace en kWh. Se expresa como potencia media durante el intervalo horario. Cero y dato ausente se distinguen en la serie original.</p>}
         {panel==="cuts"&&day&&<>
           <p>Energía no atendida por subárea. Los eventos diarios no se ubican en puntos del mapa.</p>
           {day.cuts.length?day.cuts.map((c,i)=><div className={styles.detailRow} key={i}><span>{c.name}<small>{c.kind}</small>{c.description&&<small>{c.description}</small>}{c.start&&<small>{c.start} – {c.end}</small>}</span><b>{num(c.mwh)} MWh</b></div>):<p>Sin datos publicados para este corte.</p>}
