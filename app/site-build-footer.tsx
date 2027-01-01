@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Box, Link, Typography } from "@mui/material";
 type Build={version:string;commit:string;deploymentUrl:string;productionUrl:string};
-const fallback:Build={version:"1.0.0",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"};
+const fallback:Build={version:"1.0.0",commit:process.env.NEXT_PUBLIC_VERCEL_COMMIT_SHA||"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"};
 export function SiteBuildFooter({withSidebar=true}:{withSidebar?:boolean}){
   const [build,setBuild]=useState(fallback);
   useEffect(()=>{fetch("/api/deploy-info").then(r=>r.ok?r.json():null).then(v=>{if(v)setBuild(v)}).catch(()=>{})},[]);
