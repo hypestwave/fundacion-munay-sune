@@ -1,6 +1,6 @@
 {
   "name": "fundacion-munay-sune-publicacion",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Sitio institucional y observatorio territorial de Fundación Munay Sune.",
   "main": "index.js",
   "scripts": {

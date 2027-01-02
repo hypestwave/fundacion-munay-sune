@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import { syncUpmeGenerationProjects } from "../src/lib/energy-upme";
 
-loadEnvConfig(process.cwd(), true);
+if (!process.env.DATABASE_URL) loadEnvConfig(process.cwd(), true);
 syncUpmeGenerationProjects().then((result) => {
   console.log(JSON.stringify({ ...result, sourceUrl: result.sourceUrl }, null, 2));
 }).catch((error) => {

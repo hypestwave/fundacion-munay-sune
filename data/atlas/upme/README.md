@@ -6,6 +6,6 @@
 - **Archivo:** `informe-registros-proyectos-generacion-2026-11.xlsx`.
 - **Tamaño:** 57.529 bytes.
 - **SHA-256:** `df762c45a94903b29535675394df90f7fabdb8d8f33ba2e39ac4123b70cd9626`.
-- **Contenido:** 56 registros activos; cada fila incluye código UPME, fase, tipo, recurso, tecnología, potencia, municipio y fechas del registro.
+- **Contenido:** 52 códigos de proyecto activos importados (el libro contiene filas auxiliares y códigos repetidos); cada registro conserva código UPME, fase, tipo, recurso, tecnología, potencia, municipio y fechas.
 
 La UPME describe este registro como informativo. La ubicación municipal se conserva como referencia; el libro no entrega coordenadas de la obra ni acredita por sí mismo aprobación o viabilidad ambiental.

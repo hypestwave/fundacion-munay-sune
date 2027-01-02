@@ -10,10 +10,10 @@
 
 ## Fuente archivada
 
-El archivo local `data/atlas/upme/informe-registros-proyectos-generacion-2026-11.xlsx` corresponde al corte UPME del 30 de noviembre de 2026. Tiene 56 registros y SHA-256 `df762c45a94903b29535675394df90f7fabdb8d8f33ba2e39ac4123b70cd9626`.
+El archivo local `data/atlas/upme/informe-registros-proyectos-generacion-2026-11.xlsx` corresponde al corte UPME del 30 de noviembre de 2026. La importación conserva 52 códigos de proyecto únicos y su SHA-256 es `df762c45a94903b29535675394df90f7fabdb8d8f33ba2e39ac4123b70cd9626`.
 
 ## Activación en la base
 
-La sincronización está incorporada al cron diario `/api/cron/energia`. Para activarla en la base compartida hay que aplicar la migración 0023 y luego ejecutar `npm run atlas:sync-upme`. La conexión local actual falla con `ER_ACCESS_DENIED_ERROR`; Vercel no permite descargar sus secretos para usarlos localmente. La migración agrega columnas y una tabla de auditoría `fms_*`; no elimina ni modifica tablas de otros servicios.
+La sincronización está incorporada al cron diario `/api/cron/energia`. La migración 0023 y la importación inicial del corte UPME se aplicaron el 2 de enero de 2027. El importador registra el hash y omite libros ya procesados. La migración agrega columnas y una tabla de auditoría `fms_*`; no elimina ni modifica tablas de otros servicios.
 
 La UPME describe su registro como informativo. El municipio del libro no se presenta como coordenada del proyecto ni como evidencia de viabilidad ambiental.

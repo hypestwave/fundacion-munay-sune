@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-nextEnv.loadEnvConfig(process.cwd(), true);
+if (!process.env.DATABASE_URL) nextEnv.loadEnvConfig(process.cwd(), true);
 if (!process.env.DATABASE_URL) throw Error("DATABASE_URL_MISSING");
 const url = new URL(process.env.DATABASE_URL);
 const ca = process.env.MYSQL_SSL_CA_PEM || (process.env.MYSQL_SSL_CA_FILE ? readFileSync(process.env.MYSQL_SSL_CA_FILE, "utf8") : "");
