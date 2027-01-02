@@ -147,7 +147,9 @@ export function EnergyAtlas(){
   const generationHeadline=total!=null&&total>0?"La "+kindLabels[leader].toLowerCase()+" aportó el "+num(mix[leader]/total*100,0)+"% de la generación":"Generación sin dato para esta hora";
   const metricCards=[
     {id:"generation" as const,label:"Generación",value:total==null?"Sin dato":num(total/1000)+" GW",sub:total?kindLabels[leader]+" · "+num(mix[leader]/total*100,0)+"%":"Sin dato",values:totals},
+    {id:"price" as const,label:"Precio",value:day?.price[hour]==null?"Sin dato":num(day.price[hour])+" COP/kWh",sub:"Precio de bolsa",values:day?.price||[]},
     {id:"reservoir" as const,label:"Embalses",value:day?.reservoirPct==null?"Sin dato":num(day.reservoirPct)+"%",sub:"Volumen útil diario",values:[]},
+    {id:"cuts" as const,label:"Energía no atendida",value:cutTotal==null?"Sin dato":num(cutTotal)+" MWh",sub:day?.cuts.length?day.cuts.length+" eventos":"Sin dato diario",values:[]},
     {id:"imports" as const,label:"Importación",value:interchangeTotal("imports")==null?"Sin dato":num(imports)+" MW",sub:"Hora seleccionada · enlaces",values:[]},
     {id:"exports" as const,label:"Exportación",value:interchangeTotal("exports")==null?"Sin dato":num(exports)+" MW",sub:"Hora seleccionada · enlaces",values:[]}
   ];

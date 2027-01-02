@@ -40,11 +40,11 @@ function SummaryPopup({ point, department }: { point: AnmSummaryPoint; departmen
       )}
       <p style={{ fontSize: 12, lineHeight: 1.4, margin: "8px 0 0" }}>
         {department
-          ? "Agregado departamental para lectura nacional. Acerca el mapa para ver burbujas municipales."
-          : "Agregado municipal de referencia. Un expediente con varios municipios puede contarse en más de una burbuja; no es la ubicación exacta de cada título."}
+          ? "Resumen departamental de referencia. Acerca el mapa para ver el detalle por municipio."
+          : "Resumen municipal de referencia. Un expediente puede aparecer en más de un municipio; no indica la ubicación exacta del título."}
       </p>
       <p style={{ fontSize: 12, margin: "6px 0 0" }}>
-        Activa «Títulos/Solicitudes por ventana» y acerca a zoom 6,5+ para ver los polígonos catastrales ANM.
+        Para ver polígonos catastrales, activa la capa por ventana y acerca el mapa (zoom 6,5+).
       </p>
     </div>
   );
