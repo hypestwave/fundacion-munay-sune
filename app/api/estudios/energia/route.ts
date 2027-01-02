@@ -6,9 +6,16 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET() {
   try {
-    const [projects] = await getPool().query("SELECT id,name,sector,technology,phase,department,municipality,latitude,longitude,capacity_mw AS capacityMw,voltage_kv AS voltageKv,footprint_ha AS footprintHa,source_url AS sourceUrl,source_date AS sourceDate FROM fms_energy_studies_projects ORDER BY name");
+    const [columnRows]: any = await getPool().execute("SELECT COUNT(*) total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='fms_energy_studies_projects' AND column_name='source_key'");
+    const [tableRows]: any = await getPool().execute("SELECT COUNT(*) total FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='fms_energy_source_sync_runs'");
+    const sourceSchemaReady = Number(columnRows[0]?.total || 0) > 0 && Number(tableRows[0]?.total || 0) > 0;
+    const projectFields = sourceSchemaReady
+      ? "source_key AS sourceKey,external_id AS externalId,generation_type AS generationType,resource,registered_on AS registeredOn,construction_start_date AS constructionStartDate,operation_date AS operationDate,valid_until AS validUntil,regulatory_framework AS regulatoryFramework,validity_reason AS validityReason,source_sha256 AS sourceSha256"
+      : "NULL AS sourceKey,NULL AS externalId,NULL AS generationType,NULL AS resource,NULL AS registeredOn,NULL AS constructionStartDate,NULL AS operationDate,NULL AS validUntil,NULL AS regulatoryFramework,NULL AS validityReason,NULL AS sourceSha256";
+    const [projects] = await getPool().query(`SELECT id,name,sector,technology,phase,department,municipality,latitude,longitude,capacity_mw AS capacityMw,voltage_kv AS voltageKv,footprint_ha AS footprintHa,source_url AS sourceUrl,source_date AS sourceDate,${projectFields} FROM fms_energy_studies_projects ORDER BY name`);
     const [observations] = await getPool().query("SELECT id,project_id AS projectId,component,indicator,unit,baseline_value AS baselineValue,measured_value AS measuredValue,observed_on AS observedOn,method,source_url AS sourceUrl FROM fms_energy_environment_observations ORDER BY observed_on DESC,id DESC");
-    return NextResponse.json({projects,observations});
+    const [sourceSync] = sourceSchemaReady ? await getPool().query("SELECT source_key AS sourceKey,source_url AS sourceUrl,source_date AS sourceDate,source_sha256 AS sha256,file_size_bytes AS fileSizeBytes,imported_rows AS importedRows,status,finished_at AS finishedAt,message FROM fms_energy_source_sync_runs WHERE source_key='UPME_GENERACION' ORDER BY started_at DESC,id DESC LIMIT 1") : [[]];
+    return NextResponse.json({projects,observations,sourceSync:(sourceSync as any[])[0]||null});
   } catch {
     return NextResponse.json({error:"El registro técnico no está disponible. Verifica la migración de estudios."},{status:503});
   }

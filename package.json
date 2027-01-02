@@ -9,6 +9,7 @@
     "start": "next start",
     "sources:sync-official-documents": "tsx scripts/sync-official-documents.ts",
     "db:migrate": "node scripts/migrate.mjs",
+    "atlas:sync-upme": "tsx scripts/sync-upme-generation.ts",
     "db:seed-oncpli-publications": "node scripts/seed-oncpli-publications.mjs",
     "db:import-municipality-points": "node scripts/import-municipality-reference-points.mjs",
     "db:import-references": "python scripts/prepare-reference-workbooks.py && node scripts/import-reference-workbooks.mjs",

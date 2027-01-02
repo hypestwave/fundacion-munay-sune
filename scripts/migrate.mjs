@@ -46,6 +46,10 @@ try {
             console.warn(`${version}: columna ya existente; se omite el ADD duplicado`);
             continue;
           }
+          if (error?.code === "ER_DUP_KEYNAME" && /^ALTER\s+TABLE[\s\S]+\bADD\s+(?:UNIQUE\s+)?(?:INDEX|KEY)\b/i.test(statement)) {
+            console.warn(`${version}: índice ya existente; se omite el ADD duplicado`);
+            continue;
+          }
           throw error;
         }
       }

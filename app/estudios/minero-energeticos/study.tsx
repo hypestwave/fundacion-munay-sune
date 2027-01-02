@@ -12,13 +12,14 @@ import { EngineeringCalculator } from "./calculator";
 
 ChartJS.register(CategoryScale,LinearScale,BarElement,Tooltip,Legend);
 const StudyMap = dynamic(()=>import("./study-map"),{ssr:false,loading:()=> <Typography>Cargando mapa…</Typography>});
-type Project = StudyPoint & {sector:string; technology:string; phase:string; department:string; municipality:string; capacityMw:number|null; voltageKv:number|null; footprintHa:number|null; sourceUrl:string; sourceDate:string};
+type Project = StudyPoint & {sector:string; technology:string; phase:string; department:string; municipality:string; capacityMw:number|null; voltageKv:number|null; footprintHa:number|null; sourceUrl:string; sourceDate:string; sourceKey:string|null; externalId:string|null; generationType:string|null; resource:string|null; registeredOn:string|null; constructionStartDate:string|null; operationDate:string|null; validUntil:string|null; regulatoryFramework:string|null; validityReason:string|null};
 type Observation = {id:number; projectId:number; component:string; indicator:string; unit:string; baselineValue:number|null; measuredValue:number; observedOn:string; method:string; sourceUrl:string};
+type SourceSync = {sourceKey:string;sourceUrl:string;sourceDate:string|null;sha256:string;fileSizeBytes:number;importedRows:number;status:string;finishedAt:string|null;message:string|null}|null;
 const fmt=(n:number|string|null)=>n==null?"Sin dato":Number(n).toLocaleString("es-CO",{maximumFractionDigits:4});
 const sources=[
   ["XM · Sinergox","https://sinergox.xm.com.co/"],
   ["XM · documentación de la API","https://github.com/EquipoAnaliticaXM/API_XM"],
-  ["UPME · boletín estadístico","https://www.upme.gov.co/simec/boletin-estadistico/"],
+  ["UPME · registro de proyectos de generación","https://www.upme.gov.co/simec/energia-electrica/generacion-de-energia-electrica/registro-de-proyectos-de-generacion/"],
 ];
 const guide=[
   ["Agua","Caudal captado y vertido (m³/día), calidad (mg/L), ubicación y método de muestreo."],
@@ -33,6 +34,7 @@ export function EnergyStudy() {
   const [tab,setTab]=useState(0);
   const [projects,setProjects]=useState<Project[]>([]);
   const [observations,setObservations]=useState<Observation[]>([]);
+  const [sourceSync,setSourceSync]=useState<SourceSync>(null);
   const [series,setSeries]=useState<XmSeries[]>([]);
   const [xmError,setXmError]=useState("");
   const [dataError,setDataError]=useState("");
@@ -57,7 +59,7 @@ export function EnergyStudy() {
     } catch(e){setLoginError(e instanceof Error?e.message:"No fue posible ingresar.");} finally{setBusy(false);}
   }
   const load=()=>{
-    fetch("/api/estudios/energia",{cache:"no-store"}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j}).then(j=>{setProjects(j.projects);setObservations(j.observations);setDataError("")}).catch(e=>setDataError(e.message));
+    fetch("/api/estudios/energia",{cache:"no-store"}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j}).then(j=>{setProjects(j.projects);setObservations(j.observations);setSourceSync(j.sourceSync);setDataError("")}).catch(e=>setDataError(e.message));
   };
   useEffect(()=>{
     load();
@@ -105,6 +107,9 @@ export function EnergyStudy() {
       </Tabs>
       {dataError&&<Alert severity="warning" sx={{mb:2}}>{dataError}</Alert>}
       {tab===0&&<Stack spacing={2}>
+        {sourceSync&&<Alert severity={sourceSync.status==="SUCCEEDED"?"success":"warning"} action={<Button color="inherit" size="small" component="a" href={sourceSync.sourceUrl} target="_blank" rel="noreferrer">Ver fuente</Button>}>
+          UPME · corte {sourceSync.sourceDate?new Date(sourceSync.sourceDate).toLocaleDateString("es-CO",{timeZone:"UTC"}):"sin fecha"} · {Number(sourceSync.importedRows).toLocaleString("es-CO")} proyectos · sincronización {sourceSync.finishedAt?new Date(sourceSync.finishedAt).toLocaleString("es-CO"):"pendiente"}.
+        </Alert>}
         <TextField select label="Sector" size="small" value={sector} onChange={e=>{setSector(e.target.value);setSelected("")}} sx={{maxWidth:380}}>
           <MenuItem value="">Todos los sectores</MenuItem>{sectors.map(s=><MenuItem key={s} value={s}>{s}</MenuItem>)}
         </TextField>
@@ -116,12 +121,16 @@ export function EnergyStudy() {
             {filtered.map(p=><Box key={p.id} sx={{py:1.5,borderBottom:"1px solid #ddd"}}>
               <Button onClick={()=>setSelected(selected===String(p.id)?"":String(p.id))}>{p.name}</Button>
               <Typography variant="body2">{p.sector} · {p.technology} · {p.phase}</Typography>
+              {p.sourceKey&&<Typography variant="caption" color="text.secondary" sx={{display:"block"}}>Fuente {p.sourceKey} · registro {p.externalId||"sin código"} · recurso {p.resource||"sin dato"}</Typography>}
               <Typography variant="body2">{p.municipality}, {p.department}</Typography>
             </Box>)}
           </CardContent></Card>
         </Stack>
         {chosen&&<Card variant="outlined"><CardContent><Typography variant="h5">{chosen.name}</Typography>
           <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap:"wrap",my:1}}><Chip label={"Potencia: "+fmt(chosen.capacityMw)+" MW"}/><Chip label={"Tensión de conexión: "+fmt(chosen.voltageKv)+" kV"}/><Chip label={"Área: "+fmt(chosen.footprintHa)+" ha"}/></Stack>
+          {chosen.sourceKey&&<Typography variant="body2" color="text.secondary" sx={{mb:1}}>
+            Registro UPME {chosen.externalId} · {chosen.generationType||"Tipo sin dato"} · {chosen.resource||"Recurso sin dato"}. Registro: {chosen.registeredOn?new Date(chosen.registeredOn).toLocaleDateString("es-CO",{timeZone:"UTC"}):"sin fecha"}; inicio de construcción: {chosen.constructionStartDate?new Date(chosen.constructionStartDate).toLocaleDateString("es-CO",{timeZone:"UTC"}):"sin dato"}; entrada en operación prevista: {chosen.operationDate?new Date(chosen.operationDate).toLocaleDateString("es-CO",{timeZone:"UTC"}):"sin dato"}; vigencia: {chosen.validUntil?new Date(chosen.validUntil).toLocaleDateString("es-CO",{timeZone:"UTC"}):"sin dato"}.
+          </Typography>}
           <Button component="a" href={chosen.sourceUrl} target="_blank" rel="noreferrer">Fuente · {chosen.sourceDate}</Button>
           <Button onClick={()=>setTab(1)}>Ver mediciones ambientales</Button>
         </CardContent></Card>}
