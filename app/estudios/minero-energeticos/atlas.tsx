@@ -69,8 +69,11 @@ export function EnergyAtlas(){
   const [network,setNetwork]=useState<DcNetwork|null>(null);
   const [showNetwork,setShowNetwork]=useState(true);
   const [showFlow,setShowFlow]=useState(true);
+  const [showMiningTitles,setShowMiningTitles]=useState(false);
+  const [showMiningRequests,setShowMiningRequests]=useState(false);
+  const [miningStatus,setMiningStatus]=useState("");
   const [networkError,setNetworkError]=useState("");
-  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.3",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
+  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.4",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
   const inflight=useRef(new Set<string>());
   const latestRef=useRef("");
   useEffect(()=>{try{setDark(localStorage.getItem("energy-atlas-theme")!=="light")}catch{}},[]);
@@ -149,7 +152,7 @@ export function EnergyAtlas(){
     </FoundationHeader>
     <main className={styles.stage}>
       <div className={styles.mapArea}>
-        <MapView plants={mapped} hour={hour} dark={dark} labels={labels} selected={selected} onSelect={choose} reset={reset} zoom={zoom} lines={showNetwork?flow.lines:[]} showFlow={showFlow}/>
+        <MapView plants={mapped} hour={hour} dark={dark} labels={labels} selected={selected} onSelect={choose} reset={reset} zoom={zoom} lines={showNetwork?flow.lines:[]} showFlow={showFlow} showMiningTitles={showMiningTitles} showMiningRequests={showMiningRequests} onMiningStatus={setMiningStatus}/>
       </div>
       <section className={styles.headline} aria-live="polite">
         <div className={styles.muted}>{date?dateLabel(date)+" · "+time(hour):"Consultando último corte"} · Bogotá</div>
@@ -174,6 +177,9 @@ export function EnergyAtlas(){
           <h3>Visualización</h3>
           <label className={styles.layer}>Etiquetas de plantas<input type="checkbox" checked={labels} onChange={e=>setLabels(e.target.checked)}/></label>
           <label className={styles.layer}>Ubicaciones aproximadas<input type="checkbox" checked={approx} onChange={e=>setApprox(e.target.checked)}/></label>
+          <label className={styles.layer}>Títulos mineros vigentes · ANM<input type="checkbox" checked={showMiningTitles} onChange={e=>setShowMiningTitles(e.target.checked)}/></label>
+          <label className={styles.layer}>Solicitudes mineras vigentes · ANM<input type="checkbox" checked={showMiningRequests} onChange={e=>setShowMiningRequests(e.target.checked)}/></label>
+          {(showMiningTitles||showMiningRequests)&&<p>{miningStatus||"Las geometrías se consultan por ventana al acercar el mapa. La capa es catastral; no acredita actividad ni impactos."}</p>}
           <h3>Red eléctrica</h3>
           <label className={styles.layer}>Líneas documentadas<input type="checkbox" checked={showNetwork} onChange={e=>setShowNetwork(e.target.checked)}/></label>
           <label className={styles.layer}>Dirección estimada<input type="checkbox" checked={showFlow} onChange={e=>setShowFlow(e.target.checked)}/></label>
@@ -197,6 +203,7 @@ export function EnergyAtlas(){
           <p>El flujo DC opcional resuelve los ángulos nodales con reactancias en la base indicada. El nodo de referencia absorbe el desbalance. No modela pérdidas ni intercambios externos. La dirección se omite por debajo de 100 MW.</p>
           <p><a href="https://sinergox.xm.com.co/" target="_blank" rel="noreferrer">XM · Sinergox</a></p>
           <p><a href="https://www.simem.co/" target="_blank" rel="noreferrer">SIMEM · datos abiertos</a></p>
+          <p><a href="https://geo.anm.gov.co/webgis/rest/services/ANM/ServiciosANM/MapServer?f=pjson" target="_blank" rel="noreferrer">ANM · servicio geográfico y metadatos de capa</a></p>
           <p><a href="https://github.com/EquipoAnaliticaXM/API_XM" target="_blank" rel="noreferrer">Documentación API XM</a></p>
           <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap · atribución</a></p>
           <p><Link href="/estudios/minero-energeticos/fichas">Fichas técnicas y ambientales →</Link></p>

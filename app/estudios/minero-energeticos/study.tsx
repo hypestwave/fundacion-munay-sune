@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Alert, Box, Button, Card, CardContent, Chip, Container, Dialog, DialogContent, DialogTitle, MenuItem, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, Container, Dialog, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from "chart.js";
 import { sectors, components } from "@/src/lib/energy-studies";
@@ -35,6 +35,9 @@ export function EnergyStudy() {
   const [projects,setProjects]=useState<Project[]>([]);
   const [observations,setObservations]=useState<Observation[]>([]);
   const [sourceSync,setSourceSync]=useState<SourceSync>(null);
+  const [showAnmTitles,setShowAnmTitles]=useState(true);
+  const [showAnmRequests,setShowAnmRequests]=useState(false);
+  const [miningStatus,setMiningStatus]=useState("");
   const [series,setSeries]=useState<XmSeries[]>([]);
   const [xmError,setXmError]=useState("");
   const [dataError,setDataError]=useState("");
@@ -114,7 +117,15 @@ export function EnergyStudy() {
           <MenuItem value="">Todos los sectores</MenuItem>{sectors.map(s=><MenuItem key={s} value={s}>{s}</MenuItem>)}
         </TextField>
         <Stack direction={{xs:"column",lg:"row"}} spacing={2}>
-          <Box sx={{flex:1,minWidth:0}}><StudyMap points={filtered}/><Typography variant="caption">Ubicaciones aportadas por las fuentes de cada proyecto.</Typography></Box>
+          <Box sx={{flex:1,minWidth:0}}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap:"wrap",mb:1}}>
+              <FormControlLabel control={<Checkbox size="small" checked={showAnmTitles} onChange={e=>setShowAnmTitles(e.target.checked)}/>} label="ANM · títulos vigentes"/>
+              <FormControlLabel control={<Checkbox size="small" checked={showAnmRequests} onChange={e=>setShowAnmRequests(e.target.checked)}/>} label="ANM · solicitudes vigentes"/>
+            </Stack>
+            <StudyMap points={filtered} showTitles={showAnmTitles} showRequests={showAnmRequests} onMiningStatus={setMiningStatus}/>
+            <Typography variant="caption" sx={{display:"block",mt:.6}}>Puntos verdes: ubicación municipal de referencia del proyecto. Polígonos ANM: estado catastral consultado por ventana del mapa; no acreditan actividad en campo ni impactos.</Typography>
+            {miningStatus&&<Typography variant="caption" color="text.secondary" sx={{display:"block",mt:.3}}>{miningStatus}</Typography>}
+          </Box>
           <Card variant="outlined" sx={{width:{xs:"100%",lg:400},maxHeight:400,overflow:"auto"}}><CardContent>
             <Typography variant="h6">Fichas técnicas · {filtered.length}</Typography>
             {!filtered.length&&<Typography color="text.secondary">No hay proyectos registrados para este filtro.</Typography>}
