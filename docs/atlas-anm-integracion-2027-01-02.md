@@ -12,7 +12,7 @@
 ## Espejo local versionado de atributos
 
 - La migración `0024_anm_mining_metadata` crea únicamente `fms_energy_anm_mining_records` y `fms_energy_anm_mining_snapshots`.
-- El proceso descarga atributos sin geometría de las capas 2 (solicitudes vigentes) y 4 (títulos vigentes), pagina a 1.000 filas y guarda una huella SHA-256 por registro. Solo crea una nueva versión cuando cambian los atributos públicos.
+- El proceso descarga atributos sin geometría de las capas 2 (solicitudes vigentes) y 4 (títulos vigentes), pagina a 1.000 filas, contrasta los conteos de origen y guarda una huella SHA-256 por registro. Solo crea una nueva versión cuando cambian los atributos públicos; el catálogo actual se reconcilia tras verificar la carga completa.
 - El cron de energía revisa la ANM una vez al día y actualiza el espejo cuando han pasado 72 horas desde la última sincronización exitosa. El endpoint `/api/estudios/energia/mineria/catalog` expone búsqueda, conteos y fecha de la última captura.
 - La primera sincronización guardó 8.557 solicitudes y 6.242 títulos (14.799 registros) y creó 14.799 versiones iniciales. Estos conteos cambian conforme la ANM actualiza sus capas.
 - Se generó un respaldo cifrado de las 32 tablas FMS después de la carga. El archivo y su manifiesto quedan en `backups/database`; la clave AES está fuera del repositorio.

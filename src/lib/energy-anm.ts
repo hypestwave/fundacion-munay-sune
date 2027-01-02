@@ -55,6 +55,17 @@ async function queryPage(layerId: number, offset: number) {
   if (data?.error || !Array.isArray(data?.features)) throw new Error("ANM_ATTRIBUTES_INVALID");
   return { features: data.features as Array<{ attributes: Record<string, unknown> }>, exceeded: Boolean(data.exceededTransferLimit) };
 }
+async function queryCount(layerId: number) {
+  const url = new URL(`${SERVICE}/${layerId}/query`);
+  url.searchParams.set("where", "1=1");
+  url.searchParams.set("returnCountOnly", "true");
+  url.searchParams.set("f", "json");
+  const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000), cache: "no-store" });
+  if (!response.ok) throw new Error(`ANM_HTTP_${response.status}`);
+  const data = await response.json();
+  if (data?.error || !Number.isFinite(data?.count)) throw new Error("ANM_COUNT_INVALID");
+  return Number(data.count);
+}
 
 export async function syncAnmMiningMetadata(force = false, poolOverride?: any) {
   const pool = poolOverride || (await import("@/src/lib/db")).getPool();
@@ -66,7 +77,9 @@ export async function syncAnmMiningMetadata(force = false, poolOverride?: any) {
 
   const startedAt = new Date();
   const records: ReturnType<typeof safeRecord>[] = [];
+  const expectedByLayer = new Map<number, number>();
   for (const layerId of LAYERS) {
+    expectedByLayer.set(layerId, await queryCount(layerId));
     let offset = 0;
     while (true) {
       const page = await queryPage(layerId, offset);
@@ -79,7 +92,8 @@ export async function syncAnmMiningMetadata(force = false, poolOverride?: any) {
       if (!page.features.length || offset > 50000) throw new Error("ANM_PAGINATION_INCOMPLETE");
     }
   }
-  if (!records.length) throw new Error("ANM_EMPTY_CATALOG");
+  if (!records.length || LAYERS.some((layerId) => records.filter((record) => record?.layerId === layerId).length !== expectedByLayer.get(layerId)))
+    throw new Error("ANM_CATALOG_INCOMPLETE");
   const sorted = records.sort((a, b) => (a!.layerId - b!.layerId) || a!.externalId.localeCompare(b!.externalId, "en"));
   const sourceHash = createHash("sha256").update(sorted.map((record) => `${record!.layerId}:${record!.externalId}:${record!.recordHash}`).join("\n")).digest("hex");
   const sourceUrl = `${SERVICE}/query`;
@@ -94,6 +108,7 @@ export async function syncAnmMiningMetadata(force = false, poolOverride?: any) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    await connection.execute("DELETE FROM fms_energy_anm_mining_records WHERE layer_id IN (2,4)");
     for (let offset = 0; offset < sorted.length; offset += 150) {
       const batch = sorted.slice(offset, offset + 150).map((item) => {
         const record = item!;
