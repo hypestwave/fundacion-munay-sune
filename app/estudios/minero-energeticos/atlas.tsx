@@ -70,7 +70,7 @@ export function EnergyAtlas(){
   const [showNetwork,setShowNetwork]=useState(true);
   const [showFlow,setShowFlow]=useState(true);
   const [networkError,setNetworkError]=useState("");
-  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.1",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
+  const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.2",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
   const inflight=useRef(new Set<string>());
   const latestRef=useRef("");
   useEffect(()=>{try{setDark(localStorage.getItem("energy-atlas-theme")!=="light")}catch{}},[]);

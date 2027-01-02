@@ -10,7 +10,7 @@ export async function GET(req:NextRequest) {
     const series = await fetchXmSeries();
     for (const item of series) {
       if (!item.values.length) continue;
-      await getPool().execute("INSERT INTO energy_xm_snapshots(metric_id,observation_date,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload),collected_at=CURRENT_TIMESTAMP",
+      await getPool().execute("INSERT INTO fms_energy_xm_snapshots(metric_id,observation_date,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload),collected_at=CURRENT_TIMESTAMP",
         [item.metricId,item.date,JSON.stringify(item)]);
     }
     return NextResponse.json({ok:true,metrics:series.filter(s=>s.values.length).length});

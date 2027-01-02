@@ -8,7 +8,7 @@ const db=await mysql.createConnection({host:url.hostname,port:Number(url.port||3
 try {
   const index=JSON.parse(readFileSync('public/documentos/biblioteca/indice-local.json','utf8'));
   console.log('Biblioteca en repositorio',JSON.stringify({documents:index.documents.length,pages:index.documents.reduce((s,d)=>s+d.pageCount,0),searchablePages:index.documents.reduce((s,d)=>s+d.searchablePages,0),terms:Object.keys(index.termPages).length}));
-  const [sources]=await db.query(`SELECT s.title,s.connector,s.dataset_id datasetId,s.update_frequency frequency,s.active,s.last_sync_at lastSync,s.last_sync_status status,s.backfill_complete backfillComplete,(SELECT COUNT(*) FROM source_records r WHERE r.source_id=s.id) metadataRecords,(SELECT COUNT(*) FROM source_documents d WHERE d.source_id=s.id) documents FROM observatory_sources s ORDER BY s.id`);
+  const [sources]=await db.query(`SELECT s.title,s.connector,s.dataset_id datasetId,s.update_frequency frequency,s.active,s.last_sync_at lastSync,s.last_sync_status status,s.backfill_complete backfillComplete,(SELECT COUNT(*) FROM fms_source_records r WHERE r.source_id=s.id) metadataRecords,(SELECT COUNT(*) FROM fms_source_documents d WHERE d.source_id=s.id) documents FROM fms_observatory_sources s ORDER BY s.id`);
   if(process.argv.includes('--remote')) for(const source of sources) {
     if(source.connector!=="SOCRATA" || !source.datasetId) continue;
     try {
@@ -18,6 +18,6 @@ try {
     } catch(error) { source.remoteCountError=String(error); }
   }
   console.log('Fuentes en base configurada',JSON.stringify(sources,null,2));
-  const [catalog]=await db.query(`SELECT (SELECT COUNT(*) FROM publications WHERE status='PUBLISHED') publications,(SELECT COUNT(*) FROM norms) norms,(SELECT COUNT(*) FROM legislative_agenda) agenda,(SELECT COUNT(*) FROM source_documents) archivedDocuments,(SELECT COUNT(*) FROM source_records) metadataRecords`);
+  const [catalog]=await db.query(`SELECT (SELECT COUNT(*) FROM fms_publications WHERE status='PUBLISHED') publications,(SELECT COUNT(*) FROM fms_norms) norms,(SELECT COUNT(*) FROM fms_legislative_agenda) agenda,(SELECT COUNT(*) FROM fms_source_documents) archivedDocuments,(SELECT COUNT(*) FROM fms_source_records) metadataRecords`);
   console.log('Catálogos',JSON.stringify(catalog[0]));
 } finally {await db.end()}

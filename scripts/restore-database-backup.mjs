@@ -22,6 +22,15 @@ const raw = gunzipSync(Buffer.concat([decipher.update(artifact.subarray(36)), de
 const revive = (_key, value) => value && typeof value === "object" && typeof value.$binary === "string" ? Buffer.from(value.$binary, "base64") : value;
 const snapshot = JSON.parse(raw.toString("utf8"), revive);
 if (snapshot.format !== "munay-sune-mysql-backup-v1") throw Error("BACKUP_FORMAT_UNSUPPORTED");
+const ownedTableNames = ["audit_logs", "auth_sessions", "catalog_source_links", "communities", "community_media", "community_reference_locations", "contact_inquiries", "energy_environment_observations", "energy_studies_projects", "energy_xm_snapshots", "etl_stage_rows", "import_runs", "legislative_agenda", "municipality_reference_points", "norms", "observatory_metric_snapshots", "observatory_monthly_reports", "observatory_sources", "poa_communities", "poa_geometries", "poa_interaction_logs", "poa_stage_events", "poas", "project_locations", "publications", "schema_migrations", "source_documents", "source_records", "source_sync_runs", "users"];
+const ownedTables = new Set(ownedTableNames.map((name) => `fms_${name}`));
+for (const table of snapshot.tables) {
+  if (ownedTables.has(table.name)) continue;
+  if (!ownedTableNames.includes(table.name)) throw Error("BACKUP_CONTAINS_TABLE_OUTSIDE_MUNAY_SUNE_SCOPE");
+  const oldName = table.name;
+  for (const name of ownedTableNames) table.createSql = table.createSql.replace(new RegExp(`\\b${name}\\b`, "g"), `fms_${name}`);
+  table.name = `fms_${oldName}`;
+}
 if (process.argv.includes("--verify-only")) {
   console.log(JSON.stringify({ verified: true, createdAt: snapshot.createdAt, database: snapshot.database, tableCount: snapshot.tables.length, rows: snapshot.tables.reduce((total, table) => total + table.rowCount, 0), sha256: createHash("sha256").update(artifact).digest("hex") }, null, 2));
   process.exit(0);

@@ -1,0 +1,131 @@
+{
+  "format": "munay-sune-mysql-backup-manifest-v1",
+  "createdAt": "2027-01-02T01:00:12.209Z",
+  "database": "freedb_mvN9RewR",
+  "encryptedFile": "database-2027-01-02T01-03-20-160Z.msdb.enc",
+  "encryption": "AES-256-GCM over gzip JSON snapshot; key stored outside the Git repository",
+  "bytes": 6986671,
+  "sha256": "c7ab933a1e4db800c17c348943ec2008bd172d3ca37252cde363879c8ddfa676",
+  "tables": [
+    {
+      "name": "audit_logs",
+      "rowCount": 0
+    },
+    {
+      "name": "auth_sessions",
+      "rowCount": 0
+    },
+    {
+      "name": "catalog_source_links",
+      "rowCount": 0
+    },
+    {
+      "name": "communities",
+      "rowCount": 15150
+    },
+    {
+      "name": "community_media",
+      "rowCount": 0
+    },
+    {
+      "name": "community_reference_locations",
+      "rowCount": 79
+    },
+    {
+      "name": "contact_inquiries",
+      "rowCount": 0
+    },
+    {
+      "name": "energy_environment_observations",
+      "rowCount": 0
+    },
+    {
+      "name": "energy_studies_projects",
+      "rowCount": 1
+    },
+    {
+      "name": "energy_xm_snapshots",
+      "rowCount": 0
+    },
+    {
+      "name": "etl_stage_rows",
+      "rowCount": 0
+    },
+    {
+      "name": "import_runs",
+      "rowCount": 2
+    },
+    {
+      "name": "legislative_agenda",
+      "rowCount": 0
+    },
+    {
+      "name": "municipality_reference_points",
+      "rowCount": 1104
+    },
+    {
+      "name": "norms",
+      "rowCount": 1
+    },
+    {
+      "name": "observatory_metric_snapshots",
+      "rowCount": 0
+    },
+    {
+      "name": "observatory_monthly_reports",
+      "rowCount": 0
+    },
+    {
+      "name": "observatory_sources",
+      "rowCount": 7
+    },
+    {
+      "name": "poa_communities",
+      "rowCount": 20847
+    },
+    {
+      "name": "poa_geometries",
+      "rowCount": 0
+    },
+    {
+      "name": "poa_interaction_logs",
+      "rowCount": 0
+    },
+    {
+      "name": "poa_stage_events",
+      "rowCount": 113344
+    },
+    {
+      "name": "poas",
+      "rowCount": 3198
+    },
+    {
+      "name": "project_locations",
+      "rowCount": 0
+    },
+    {
+      "name": "publications",
+      "rowCount": 0
+    },
+    {
+      "name": "schema_migrations",
+      "rowCount": 21
+    },
+    {
+      "name": "source_documents",
+      "rowCount": 0
+    },
+    {
+      "name": "source_records",
+      "rowCount": 0
+    },
+    {
+      "name": "source_sync_runs",
+      "rowCount": 0
+    },
+    {
+      "name": "users",
+      "rowCount": 0
+    }
+  ]
+}

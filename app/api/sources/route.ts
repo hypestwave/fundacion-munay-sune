@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const user = await currentUser();
     if (!user || !canManage(user.role)) return NextResponse.json({ error: "Se requiere rol editor." }, { status: 403 });
     const q = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 120);
-    const [sources]: any = await getPool().execute(`SELECT s.id,s.source_key sourceKey,s.title,s.publisher,s.category,s.connector,s.dataset_id datasetId,s.source_url sourceUrl,s.api_url apiUrl,s.update_frequency updateFrequency,s.license_label licenseLabel,s.last_sync_at lastSyncAt,s.last_sync_status lastSyncStatus,s.last_sync_count lastSyncCount,s.backfill_offset backfillOffset,s.backfill_complete backfillComplete,s.last_error lastError,(SELECT COUNT(*) FROM source_records r WHERE r.source_id=s.id) localCount,(SELECT COUNT(*) FROM source_documents d WHERE d.source_id=s.id) documentCount FROM observatory_sources s WHERE s.active=1 ORDER BY s.category,s.title`);
+    const [sources]: any = await getPool().execute(`SELECT s.id,s.source_key sourceKey,s.title,s.publisher,s.category,s.connector,s.dataset_id datasetId,s.source_url sourceUrl,s.api_url apiUrl,s.update_frequency updateFrequency,s.license_label licenseLabel,s.last_sync_at lastSyncAt,s.last_sync_status lastSyncStatus,s.last_sync_count lastSyncCount,s.backfill_offset backfillOffset,s.backfill_complete backfillComplete,s.last_error lastError,(SELECT COUNT(*) FROM fms_source_records r WHERE r.source_id=s.id) localCount,(SELECT COUNT(*) FROM fms_source_documents d WHERE d.source_id=s.id) documentCount FROM fms_observatory_sources s WHERE s.active=1 ORDER BY s.category,s.title`);
     if (!q) return NextResponse.json({ sources, catalog: [] });
     const url = new URL(catalogUrl);
     url.searchParams.set("q", q);
@@ -47,8 +47,8 @@ export async function POST(request: NextRequest) {
     const sourceUrl = `https://www.datos.gov.co/d/${datasetId}`;
     const apiUrl = `https://datos.gov.co/resource/${datasetId}.json`;
     const sourceKey = `socrata-${datasetId}`;
-    await getPool().execute(`INSERT INTO observatory_sources(source_key,title,publisher,category,connector,dataset_id,source_url,api_url,update_frequency,license_label,created_by,last_sync_status) VALUES(?,?,?,?, 'SOCRATA', ?, ?, ?, 'Según metadatos del publicador · revisar mensualmente', ?, ?, 'PENDING') ON DUPLICATE KEY UPDATE title=VALUES(title),publisher=VALUES(publisher),category=VALUES(category),source_url=VALUES(source_url),api_url=VALUES(api_url),license_label=VALUES(license_label),active=1`, [sourceKey, title, publisher, category, datasetId, sourceUrl, apiUrl, String(metadata.license?.name || "Consultar ficha del conjunto").slice(0, 180), user.id]);
-    const [rows]: any = await getPool().execute("SELECT id FROM observatory_sources WHERE dataset_id=? LIMIT 1", [datasetId]);
+    await getPool().execute(`INSERT INTO fms_observatory_sources(source_key,title,publisher,category,connector,dataset_id,source_url,api_url,update_frequency,license_label,created_by,last_sync_status) VALUES(?,?,?,?, 'SOCRATA', ?, ?, ?, 'Según metadatos del publicador · revisar mensualmente', ?, ?, 'PENDING') ON DUPLICATE KEY UPDATE title=VALUES(title),publisher=VALUES(publisher),category=VALUES(category),source_url=VALUES(source_url),api_url=VALUES(api_url),license_label=VALUES(license_label),active=1`, [sourceKey, title, publisher, category, datasetId, sourceUrl, apiUrl, String(metadata.license?.name || "Consultar ficha del conjunto").slice(0, 180), user.id]);
+    const [rows]: any = await getPool().execute("SELECT id FROM fms_observatory_sources WHERE dataset_id=? LIMIT 1", [datasetId]);
     return NextResponse.json({ ok: true, id: rows[0]?.id, title });
   } catch (error) { return apiError(error); }
 }

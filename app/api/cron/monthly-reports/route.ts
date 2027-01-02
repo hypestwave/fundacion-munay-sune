@@ -21,12 +21,12 @@ export async function GET(request: NextRequest) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return NextResponse.json({ error: "El periodo debe usar el formato AAAA-MM." }, { status: 400 });
   try {
     const db = getPool();
-    const [rows]: any = await db.execute("SELECT report_json report FROM observatory_monthly_reports WHERE report_month=?", [month]);
+    const [rows]: any = await db.execute("SELECT report_json report FROM fms_observatory_monthly_reports WHERE report_month=?", [month]);
     if (!rows.length) return NextResponse.json({ ok: true, month, archived: false, message: "El periodo no tiene un corte mensual disponible todavía." });
     const report = JSON.parse(rows[0].report);
     const pdf = createMonthlyReportPdf(report);
     report._pdfBase64 = pdf.toString("base64");
-    await db.execute("UPDATE observatory_monthly_reports SET report_json=? WHERE report_month=?", [JSON.stringify(report), month]);
+    await db.execute("UPDATE fms_observatory_monthly_reports SET report_json=? WHERE report_month=?", [JSON.stringify(report), month]);
     return NextResponse.json({ ok: true, month, archived: true, bytes: pdf.byteLength, generatedAt: new Date().toISOString() });
   } catch (error) { return apiError(error); }
 }

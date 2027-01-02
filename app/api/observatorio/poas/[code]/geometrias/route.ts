@@ -21,7 +21,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const code = decodeURIComponent((await params).code).slice(0, 64);
     const db = getPool();
     const visibility = user && ["ADMIN", "EDITOR"].includes(user.role) ? "" : "AND g.visibility='PUBLIC'";
-    const [rows]: any = await db.execute(`SELECT g.id,g.label,g.geometry_type geometryType,g.geojson_payload geojson,g.source_url sourceUrl,g.precision_note precisionNote,g.visibility,g.created_at createdAt,c.name community FROM poa_geometries g JOIN poas p ON p.id=g.poa_id LEFT JOIN communities c ON c.id=g.community_id WHERE p.code=? ${visibility} ORDER BY g.created_at DESC`, [code]);
+    const [rows]: any = await db.execute(`SELECT g.id,g.label,g.geometry_type geometryType,g.geojson_payload geojson,g.source_url sourceUrl,g.precision_note precisionNote,g.visibility,g.created_at createdAt,c.name community FROM fms_poa_geometries g JOIN fms_poas p ON p.id=g.poa_id LEFT JOIN fms_communities c ON c.id=g.community_id WHERE p.code=? ${visibility} ORDER BY g.created_at DESC`, [code]);
     return NextResponse.json({ rows: rows.map((row: any) => ({ ...row, geojson: JSON.parse(row.geojson) })) });
   } catch (error) { return apiError(error); }
 }
@@ -43,13 +43,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (sourceUrl && !validUrl(sourceUrl)) return NextResponse.json({ error: "La fuente debe usar una URL http o https válida." }, { status: 400 });
     if (visibility === "PUBLIC" && (user.role !== "ADMIN" || !sourceUrl)) return NextResponse.json({ error: "Solo administración puede publicar una geometría y debe registrar su fuente." }, { status: 403 });
     const db = getPool();
-    const [poas]: any = await db.execute("SELECT id FROM poas WHERE code=? LIMIT 1", [code]);
+    const [poas]: any = await db.execute("SELECT id FROM fms_poas WHERE code=? LIMIT 1", [code]);
     if (!poas.length) return NextResponse.json({ error: "POA no encontrado." }, { status: 404 });
     if (communityId) {
-      const [links]: any = await db.execute("SELECT id FROM poa_communities WHERE poa_id=? AND community_id=? LIMIT 1", [poas[0].id, communityId]);
+      const [links]: any = await db.execute("SELECT id FROM fms_poa_communities WHERE poa_id=? AND community_id=? LIMIT 1", [poas[0].id, communityId]);
       if (!links.length) return NextResponse.json({ error: "La comunidad no está vinculada a este POA." }, { status: 422 });
     }
-    const [result]: any = await db.execute("INSERT INTO poa_geometries(poa_id,community_id,label,geometry_type,geojson_payload,source_url,precision_note,visibility,created_by) VALUES(?,?,?,?,?,?,?,?,?)", [poas[0].id, communityId, label, geometry.type, JSON.stringify(geometry), sourceUrl, precisionNote, visibility, user.id]);
+    const [result]: any = await db.execute("INSERT INTO fms_poa_geometries(poa_id,community_id,label,geometry_type,geojson_payload,source_url,precision_note,visibility,created_by) VALUES(?,?,?,?,?,?,?,?,?)", [poas[0].id, communityId, label, geometry.type, JSON.stringify(geometry), sourceUrl, precisionNote, visibility, user.id]);
     await audit(user.id, "POA_GEOMETRY_CREATED", "poa", String(code), { geometryId: result.insertId, geometryType: geometry.type, visibility });
     return NextResponse.json({ ok: true, id: result.insertId, visibility }, { status: 201 });
   } catch (error) { return apiError(error); }

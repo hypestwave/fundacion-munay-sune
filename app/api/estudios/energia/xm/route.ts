@@ -9,7 +9,7 @@ export async function GET() {
     let series:XmSeries[]=[];
     try {
       const start=new Date(Date.parse(date)-7*86400000).toISOString().slice(0,10);
-      const [rows]=await getPool().query<import("mysql2").RowDataPacket[]>("SELECT payload FROM energy_xm_snapshots WHERE observation_date BETWEEN ? AND ? ORDER BY observation_date DESC",[start,date]);
+      const [rows]=await getPool().query<import("mysql2").RowDataPacket[]>("SELECT payload FROM fms_energy_xm_snapshots WHERE observation_date BETWEEN ? AND ? ORDER BY observation_date DESC",[start,date]);
       const seen=new Set<string>();
       for(const row of rows){const item=JSON.parse(row.payload) as XmSeries;if(!seen.has(item.metricId)){series.push(item);seen.add(item.metricId);}}
     } catch { /* The live source remains available before migration. */ }

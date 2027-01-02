@@ -30,3 +30,7 @@ La restauración se niega a insertar datos en tablas que ya contienen filas.
 ## Alcance de la migración
 
 Se asume que la base anterior `freedb_ExRboW7R` no está disponible. No se registran como migrados datos que no se pudieron leer. El conjunto definitivo se construyó con los dos Excel locales identificados y se conserva en la nueva base junto con el respaldo cifrado. La verificación del origen recibió `ER_ACCESS_DENIED_ERROR`; se documenta como antecedente de alcance, no como un paso pendiente.
+
+## Separación en la base compartida
+
+El 2 de enero de 2027 se renombraron de forma atómica las 30 tablas propias de Munay Sune con el prefijo `fms_`, incluida `fms_schema_migrations`. Se conservaron los conteos: 3.198 POAs, 15.150 comunidades, 20.847 relaciones, 113.344 eventos, 1.104 cabeceras y 79 centros poblados. La base también contiene 10 tablas `sesgral_*`; se dejaron intactas. El respaldo posterior incluye solo las 30 tablas `fms_*`.

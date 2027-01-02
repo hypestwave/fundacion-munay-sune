@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const month = request.nextUrl.searchParams.get("month") || "";
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return NextResponse.json({ error: "Indica un periodo con formato AAAA-MM." }, { status: 400 });
   try {
-    const [rows]: any = await getPool().execute("SELECT report_json report FROM observatory_monthly_reports WHERE report_month=?", [month]);
+    const [rows]: any = await getPool().execute("SELECT report_json report FROM fms_observatory_monthly_reports WHERE report_month=?", [month]);
     if (!rows.length) return NextResponse.json({ error: "El informe mensual todavía no tiene un corte archivado." }, { status: 404 });
     const report = JSON.parse(rows[0].report);
     const pdf: Buffer = report._pdfBase64 ? Buffer.from(report._pdfBase64, "base64") : createMonthlyReportPdf(report);

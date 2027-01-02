@@ -87,16 +87,18 @@ export function MapView({ points, onSelect }: { points: MapPoint[]; onSelect: (p
     {locations.map(({ id, points: atLocation }) => {
       const point = atLocation[0];
       const isMunicipality = point.precisionLevel === "MUNICIPALITY";
+      const isPopulatedCenter = point.precisionLevel === "POPULATED_CENTER";
+      const isReference = isMunicipality || isPopulatedCenter;
       const poaCount = atLocation.length;
       return <CircleMarker
         key={id}
         center={[point.latitude, point.longitude]}
-        radius={Math.min(12, (isMunicipality ? 5 : 6) + Math.log2(poaCount) * 1.5)}
+        radius={Math.min(12, (isReference ? 5 : 6) + Math.log2(poaCount) * 1.5)}
         renderer={renderer}
         pathOptions={{
           color: "#fff",
           weight: 1.5,
-          fillColor: isMunicipality ? "#397a68" : "#ba603e",
+          fillColor: isMunicipality ? "#397a68" : isPopulatedCenter ? "#8b6a35" : "#ba603e",
           fillOpacity: 0.95,
         }}
         eventHandlers={{ click: () => onSelect(atLocation) }}
@@ -104,7 +106,7 @@ export function MapView({ points, onSelect }: { points: MapPoint[]; onSelect: (p
         <LeafletTooltip direction="top" offset={[0, -6]} opacity={0.96}>
           <strong>{poaCount} {poaCount === 1 ? "POA" : "POAs"}</strong>
           <br />{point.municipality || point.label || point.name}
-          <br /><small>{isMunicipality ? "Referencia municipal aproximada" : "Coordenadas registradas del proyecto"}</small>
+          <br /><small>{isMunicipality ? "Cabecera municipal de referencia" : isPopulatedCenter ? "Centro poblado de referencia" : "Coordenadas registradas del proyecto"}</small>
           <br /><small>Selecciona para ver el listado</small>
         </LeafletTooltip>
       </CircleMarker>;

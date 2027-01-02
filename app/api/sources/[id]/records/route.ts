@@ -16,8 +16,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const offset = Math.max(0, Number(request.nextUrl.searchParams.get("offset")) || 0);
     const where = q ? "AND payload LIKE ?" : "";
     const paramsList: any[] = q ? [id, `%${q}%`, limit, offset] : [id, limit, offset];
-    const [rows]: any = await getPool().execute(`SELECT external_key externalKey,payload,source_updated_at sourceUpdatedAt,fetched_at fetchedAt FROM source_records WHERE source_id=? ${where} ORDER BY fetched_at DESC,external_key LIMIT ? OFFSET ?`, paramsList);
-    const [[count]]: any = await getPool().execute(`SELECT COUNT(*) total FROM source_records WHERE source_id=? ${where}`, q ? [id, `%${q}%`] : [id]);
+    const [rows]: any = await getPool().execute(`SELECT external_key externalKey,payload,source_updated_at sourceUpdatedAt,fetched_at fetchedAt FROM fms_source_records WHERE source_id=? ${where} ORDER BY fetched_at DESC,external_key LIMIT ? OFFSET ?`, paramsList);
+    const [[count]]: any = await getPool().execute(`SELECT COUNT(*) total FROM fms_source_records WHERE source_id=? ${where}`, q ? [id, `%${q}%`] : [id]);
     return NextResponse.json({ rows: rows.map((row: any) => ({ ...row, payload: (() => { try { return JSON.parse(row.payload); } catch { return row.payload; } })() })), total: Number(count.total), limit, offset });
   } catch (error) { return apiError(error); }
 }
