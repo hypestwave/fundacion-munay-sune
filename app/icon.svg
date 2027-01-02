@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="16" fill="#e5ede2"/>
+  <path d="M32 34 15 22M32 34l17-18M32 34l4 21M32 34 12 42M32 34l20 8" fill="none" stroke="#214a3d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="5.2" fill="#c87550" stroke="#214a3d" stroke-width="2"/>
+  <path d="M32 8v8M10 48h44" fill="none" stroke="#214a3d" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="32" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#214a3d">FMS</text>
+</svg>
