@@ -9,7 +9,7 @@ export function FoundationHeader({section,leading,children}:{section:string;lead
   return <AppBar position="sticky" color="inherit" elevation={0} sx={{zIndex:1201,bgcolor:"#fffefa",color:"#214a3d",borderBottom:"1px solid #dce3d7"}}>
     <Toolbar sx={{minHeight:"68px!important",gap:{xs:.75,sm:1.25},px:{xs:1.5,sm:2.5},flexWrap:"nowrap"}}>
       {leading}
-      <Box component={Link} href="/index.html" sx={{display:"flex",alignItems:"center",gap:1.1,textDecoration:"none",color:"inherit",mr:"auto",minWidth:0}}>
+      <Box component="a" href="/index.html" sx={{display:"flex",alignItems:"center",gap:1.1,textDecoration:"none",color:"inherit",mr:"auto",minWidth:0}}>
         <Box sx={{width:36,height:36,flexShrink:0,borderRadius:"50%",display:"grid",placeItems:"center",bgcolor:"#e5ede2"}}>
           <svg viewBox="0 0 48 48" width="32" height="32" fill="none" aria-hidden="true"><path d="M24 20 11 10M24 20l12-13M24 20l3 16M24 20 8 26M24 20l16 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="24" cy="20" r="3.6" fill="#c87550" stroke="currentColor" strokeWidth="1.4"/><path d="M24 3v5M7 34h34" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><text x="24" y="45" textAnchor="middle" fill="currentColor" fontFamily="Arial,sans-serif" fontSize="8" fontWeight="700">FMS</text></svg>
         </Box>
@@ -24,7 +24,7 @@ export function FoundationHeader({section,leading,children}:{section:string;lead
         <MenuItem component={Link} href="/observatorio" onClick={()=>setAnchor(null)}>Observatorio en DD. HH.</MenuItem>
         <MenuItem component={Link} href="/estudios/minero-energeticos" onClick={()=>setAnchor(null)}>Atlas Mineroenergético</MenuItem>
         <Divider/>
-        {[["Inicio","/index.html"],["Fundación","/fundacion.html"],["Enfoque","/enfoque.html"],["Líneas de trabajo","/lineas.html"],["Proyectos","/proyectos.html"]].map(([label,href])=><MenuItem key={href} component={Link} href={href} onClick={()=>setAnchor(null)}>{label}</MenuItem>)}
+        {[["Inicio","/index.html"],["Fundación","/fundacion.html"],["Enfoque","/enfoque.html"],["Líneas de trabajo","/lineas.html"],["Proyectos","/proyectos.html"]].map(([label,href])=><MenuItem key={href} component="a" href={href} onClick={()=>setAnchor(null)}>{label}</MenuItem>)}
       </Menu>
       {children}
     </Toolbar>
