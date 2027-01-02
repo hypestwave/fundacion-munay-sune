@@ -5,7 +5,6 @@ import Link from "next/link";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import TuneRounded from "@mui/icons-material/TuneRounded";
 import MenuBookRounded from "@mui/icons-material/MenuBookRounded";
-import HelpOutlineRounded from "@mui/icons-material/HelpOutlineRounded";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
@@ -19,7 +18,6 @@ import PublicRounded from "@mui/icons-material/PublicRounded";
 import Co2Rounded from "@mui/icons-material/Co2Rounded";
 import { FoundationHeader } from "../../foundation-header";
 import { SourceExplorer } from "./source-explorer";
-import { AtlasIntro, type AtlasIntroAction } from "./atlas-intro";
 import { IdeamStationDetail } from "./ideam-station-detail";
 import type { IdeamStationPoint } from "./ideam-map-layer";
 import { UpmeProjectDetail } from "./upme-project-detail";
@@ -87,20 +85,12 @@ export function EnergyAtlas(){
   const [upmeStatus,setUpmeStatus]=useState("Cargando proyectos UPME georreferenciados…");
   const [upmeProject,setUpmeProject]=useState<UpmeProjectPoint|null>(null);
   const [networkError,setNetworkError]=useState("");
-  const [introOpen,setIntroOpen]=useState(false);
   const [exchangeRange,setExchangeRange]=useState<6|12|24>(24);
   const [buildInfo,setBuildInfo]=useState<BuildInfo>({version:"1.2.9",commit:"local",deploymentUrl:"https://fundacion-munay-sune.vercel.app",productionUrl:"https://fundacion-munay-sune.vercel.app"});
   const inflight=useRef(new Set<string>());
   const latestRef=useRef("");
   useEffect(()=>{try{setDark(localStorage.getItem("energy-atlas-theme")!=="light")}catch{}},[]);
-  useEffect(()=>{try{if(!localStorage.getItem("munay-atlas-intro-carousel-v1"))setIntroOpen(true)}catch{setIntroOpen(true)}},[]);
   useEffect(()=>{fetch("/api/deploy-info").then(r=>r.ok?r.json():null).then(v=>{if(v)setBuildInfo(v)}).catch(()=>{})},[]);
-  const closeIntro=()=>{setIntroOpen(false);try{localStorage.setItem("munay-atlas-intro-carousel-v1","seen")}catch{}};
-  const handleIntroAction=(action:AtlasIntroAction)=>{
-    if(action==="layers"){setShowUpmeProjects(true);setShowMiningSummary(true);setPanel("layers");}
-    if(action==="sources")setPanel("sources");
-    if(action==="timeline")setPanel("generation");
-  };
   useEffect(()=>{
     let active=true;setLoading(true);
     fetch("/api/estudios/energia/atlas").then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j as {latest:string;day:AtlasDay}})
@@ -188,7 +178,6 @@ export function EnergyAtlas(){
         <button onClick={()=>open("layers")} aria-expanded={panel==="layers"}><TuneRounded/> <span>Capas</span></button>
         <button onClick={()=>open("resources")} aria-expanded={panel==="resources"} title="Fuentes energéticas" aria-label="Fuentes energéticas"><BoltRounded/> <span>Fuentes</span></button>
         <button onClick={()=>open("sources")} aria-expanded={panel==="sources"}><MenuBookRounded/> <span>Datos</span></button>
-        <button onClick={()=>setIntroOpen(true)} aria-label="Abrir recorrido del atlas" title="Recorrido del atlas"><HelpOutlineRounded/></button>
         <button className={styles.themeButton} onClick={toggleTheme} aria-label={dark?"Cambiar a tema claro":"Cambiar a tema oscuro"}>{dark?<LightModeOutlined/>:<DarkModeOutlined/>}</button>
       </nav>
     </FoundationHeader>
@@ -345,6 +334,5 @@ export function EnergyAtlas(){
       {!day&&latest&&<div className={styles.loadingPill}>Cargando corte seleccionado…</div>}
       {error&&<div className={styles.errorPill}>{error} <button onClick={()=>window.location.reload()}>Reintentar</button></div>}
     </main>
-    <AtlasIntro open={introOpen} onClose={closeIntro} onAction={handleIntroAction}/>
   </div>;
 }
