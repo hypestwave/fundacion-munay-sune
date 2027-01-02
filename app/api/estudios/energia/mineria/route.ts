@@ -5,7 +5,10 @@ export const dynamic = "force-dynamic";
 
 const SERVICE = "https://geo.anm.gov.co/webgis/rest/services/ANM/ServiciosANM/MapServer";
 const LAYERS: Record<string, number> = { solicitudes: 2, titulos: 4 };
-const FIELDS = "CODIGO_EXPEDIENTE,AREA_HA,ESTADO,MODALIDAD,ETAPA,MINERALES,DEPARTAMENTOS,MUNICIPIOS,FECHA_DE_INSCRIPCION,FECHA_TERMINACION";
+const FIELDS: Record<string, string> = {
+  solicitudes: "CODIGO_EXPEDIENTE,AREA_HA,ESTADO,MODALIDAD,MINERALES,DEPARTAMENTOS,MUNICIPIOS,FECHA_DE_SOLICITUD,FECHA_TERMINACION",
+  titulos: "CODIGO_EXPEDIENTE,AREA_HA,ESTADO,MODALIDAD,ETAPA,MINERALES,DEPARTAMENTOS,MUNICIPIOS,FECHA_DE_INSCRIPCION,FECHA_TERMINACION",
+};
 
 function numberParam(value: string | null, fallback: number) {
   const parsed = Number(value);
@@ -31,7 +34,7 @@ export async function GET(req: NextRequest) {
 
   const query = new URL(SERVICE + "/" + layerId + "/query");
   query.searchParams.set("where", "1=1");
-  query.searchParams.set("outFields", FIELDS);
+  query.searchParams.set("outFields", FIELDS[layerKey]);
   query.searchParams.set("returnGeometry", "true");
   query.searchParams.set("geometry", [west, south, east, north].join(","));
   query.searchParams.set("geometryType", "esriGeometryEnvelope");

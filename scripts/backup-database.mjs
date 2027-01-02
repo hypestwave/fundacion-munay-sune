@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
-nextEnv.loadEnvConfig(process.cwd(), true);
+if (!process.env.DATABASE_URL) nextEnv.loadEnvConfig(process.cwd(), true);
 if (!process.env.DATABASE_URL) throw Error("DATABASE_URL_MISSING");
 const ca = process.env.MYSQL_SSL_CA_PEM || (process.env.MYSQL_SSL_CA_FILE ? await readFile(process.env.MYSQL_SSL_CA_FILE, "utf8") : "");
 if (!ca) throw Error("MYSQL_SSL_CA_REQUIRED");
@@ -26,7 +26,7 @@ catch (error) {
 if (key.length !== 32) throw Error("MUNAY_BACKUP_KEY_INVALID");
 
 const quote = (name) => `\`${String(name).replaceAll("`", "``")}\``;
-const ownedTables = ["fms_audit_logs", "fms_auth_sessions", "fms_catalog_source_links", "fms_communities", "fms_community_media", "fms_community_reference_locations", "fms_contact_inquiries", "fms_energy_environment_observations", "fms_energy_studies_projects", "fms_energy_xm_snapshots", "fms_etl_stage_rows", "fms_import_runs", "fms_legislative_agenda", "fms_municipality_reference_points", "fms_norms", "fms_observatory_metric_snapshots", "fms_observatory_monthly_reports", "fms_observatory_sources", "fms_poa_communities", "fms_poa_geometries", "fms_poa_interaction_logs", "fms_poa_stage_events", "fms_poas", "fms_project_locations", "fms_publications", "fms_schema_migrations", "fms_source_documents", "fms_source_records", "fms_source_sync_runs", "fms_users"];
+const ownedTables = ["fms_audit_logs", "fms_auth_sessions", "fms_catalog_source_links", "fms_communities", "fms_community_media", "fms_community_reference_locations", "fms_contact_inquiries", "fms_energy_anm_mining_records", "fms_energy_anm_mining_snapshots", "fms_energy_environment_observations", "fms_energy_studies_projects", "fms_energy_xm_snapshots", "fms_etl_stage_rows", "fms_import_runs", "fms_legislative_agenda", "fms_municipality_reference_points", "fms_norms", "fms_observatory_metric_snapshots", "fms_observatory_monthly_reports", "fms_observatory_sources", "fms_poa_communities", "fms_poa_geometries", "fms_poa_interaction_logs", "fms_poa_stage_events", "fms_poas", "fms_project_locations", "fms_publications", "fms_schema_migrations", "fms_source_documents", "fms_source_records", "fms_source_sync_runs", "fms_users"];
 const replacer = (_key, value) => value && value.type === "Buffer" && Array.isArray(value.data) ? { $binary: Buffer.from(value.data).toString("base64") } : value;
 try {
   const [tableRows] = await db.execute(`SELECT TABLE_NAME tableName FROM information_schema.tables WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME IN (${ownedTables.map(() => "?").join(",")}) ORDER BY TABLE_NAME`, ownedTables);

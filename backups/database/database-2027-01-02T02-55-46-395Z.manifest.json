@@ -1,0 +1,139 @@
+{
+  "format": "munay-sune-mysql-backup-manifest-v1",
+  "createdAt": "2027-01-02T02:52:01.447Z",
+  "database": "freedb_mvN9RewR",
+  "encryptedFile": "database-2027-01-02T02-55-46-395Z.msdb.enc",
+  "encryption": "AES-256-GCM over gzip JSON snapshot; key stored outside the Git repository",
+  "bytes": 9194663,
+  "sha256": "a3e382c05b77afe09d3968e592f15776ba6ab76b588f2967c0979a95bbc31db0",
+  "tables": [
+    {
+      "name": "fms_audit_logs",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_auth_sessions",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_catalog_source_links",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_communities",
+      "rowCount": 15150
+    },
+    {
+      "name": "fms_community_media",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_community_reference_locations",
+      "rowCount": 79
+    },
+    {
+      "name": "fms_contact_inquiries",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_energy_anm_mining_records",
+      "rowCount": 14799
+    },
+    {
+      "name": "fms_energy_anm_mining_snapshots",
+      "rowCount": 14799
+    },
+    {
+      "name": "fms_energy_environment_observations",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_energy_studies_projects",
+      "rowCount": 53
+    },
+    {
+      "name": "fms_energy_xm_snapshots",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_etl_stage_rows",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_import_runs",
+      "rowCount": 2
+    },
+    {
+      "name": "fms_legislative_agenda",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_municipality_reference_points",
+      "rowCount": 1104
+    },
+    {
+      "name": "fms_norms",
+      "rowCount": 1
+    },
+    {
+      "name": "fms_observatory_metric_snapshots",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_observatory_monthly_reports",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_observatory_sources",
+      "rowCount": 7
+    },
+    {
+      "name": "fms_poa_communities",
+      "rowCount": 20847
+    },
+    {
+      "name": "fms_poa_geometries",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_poa_interaction_logs",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_poa_stage_events",
+      "rowCount": 113344
+    },
+    {
+      "name": "fms_poas",
+      "rowCount": 3198
+    },
+    {
+      "name": "fms_project_locations",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_publications",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_schema_migrations",
+      "rowCount": 24
+    },
+    {
+      "name": "fms_source_documents",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_source_records",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_source_sync_runs",
+      "rowCount": 0
+    },
+    {
+      "name": "fms_users",
+      "rowCount": 0
+    }
+  ]
+}

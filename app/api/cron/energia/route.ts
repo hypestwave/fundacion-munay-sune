@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchXmSeries } from "@/src/lib/energy-xm";
 import { syncUpmeGenerationProjects } from "@/src/lib/energy-upme";
+import { syncAnmMiningMetadata } from "@/src/lib/energy-anm";
 import { getPool } from "@/src/lib/db";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,7 +13,11 @@ export async function GET(req:NextRequest) {
     const upmeTask = Number(migrationRows[0]?.total || 0) > 0
       ? syncUpmeGenerationProjects()
       : Promise.resolve({status:"MIGRATION_REQUIRED",error:"La migración 0023 debe aplicarse antes de activar UPME."});
-    const [series, upmeResult] = await Promise.allSettled([fetchXmSeries(), upmeTask]);
+    const [anmMigrationRows]: any = await getPool().execute("SELECT COUNT(*) total FROM fms_schema_migrations WHERE version='0024_anm_mining_metadata'");
+    const anmTask = Number(anmMigrationRows[0]?.total || 0) > 0
+      ? syncAnmMiningMetadata()
+      : Promise.resolve({status:"MIGRATION_REQUIRED",error:"La migración 0024 debe aplicarse antes de activar el espejo ANM."});
+    const [series, upmeResult, anmResult] = await Promise.allSettled([fetchXmSeries(), upmeTask, anmTask]);
     if (series.status === "rejected") throw series.reason;
     const xmSeries = series.value;
     for (const item of xmSeries) {
@@ -21,7 +26,8 @@ export async function GET(req:NextRequest) {
         [item.metricId,item.date,JSON.stringify(item)]);
     }
     const upme = upmeResult.status==="fulfilled"?upmeResult.value:{status:"FAILED",error:"No se pudo consultar el registro UPME."};
-    return NextResponse.json({ok:true,metrics:xmSeries.filter(s=>s.values.length).length,upme});
+    const anm = anmResult.status==="fulfilled"?anmResult.value:{status:"FAILED",error:"No se pudo sincronizar el catálogo ANM."};
+    return NextResponse.json({ok:true,metrics:xmSeries.filter(s=>s.values.length).length,upme,anm});
   } catch {
     return NextResponse.json({error:"No se pudo guardar el corte de XM."},{status:503});
   }

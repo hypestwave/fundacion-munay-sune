@@ -1,6 +1,6 @@
 {
   "name": "fundacion-munay-sune-publicacion",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Sitio institucional y observatorio territorial de Fundación Munay Sune.",
   "main": "index.js",
   "scripts": {
@@ -10,6 +10,7 @@
     "sources:sync-official-documents": "tsx scripts/sync-official-documents.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "atlas:sync-upme": "tsx scripts/sync-upme-generation.ts",
+    "atlas:sync-anm": "tsx scripts/sync-anm-mining.ts",
     "db:seed-oncpli-publications": "node scripts/seed-oncpli-publications.mjs",
     "db:import-municipality-points": "node scripts/import-municipality-reference-points.mjs",
     "db:import-references": "python scripts/prepare-reference-workbooks.py && node scripts/import-reference-workbooks.mjs",
